@@ -43,6 +43,10 @@ export class UserEntity extends defaultClasses.TimeStamps implements User {
   public setPassword(password: string, salt: string): void {
     this.password = createSHA256(password, salt);
   }
+
+  public verifyPassword(password: string, salt: string): boolean {
+    return createSHA256(password, salt) === this.password;
+  }
 }
 
 export const UserModel = getModelForClass(UserEntity);

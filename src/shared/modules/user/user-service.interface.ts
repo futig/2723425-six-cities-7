@@ -13,4 +13,5 @@ export interface UserService extends DocumentExists {
   updateById(userId: string, dto: UpdateUserDto): Promise<DocumentType<UserEntity> | null>;
   addToFavorites(userId: string, offerId: string): Promise<DocumentType<UserEntity> | null>;
   removeFromFavorites(userId: string, offerId: string): Promise<DocumentType<UserEntity> | null>;
+  findFavoriteIds(userId: string): Promise<string[]>;
 }

@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { Logger } from '../shared/libs/logger/index.js';
 import { Config, RestSchema } from '../shared/libs/config/index.js';
 import { DatabaseClient } from '../shared/libs/database-client/index.js';
-import { Controller, ExceptionFilter } from '../shared/libs/rest/index.js';
+import { Controller, ExceptionFilter, ParseTokenMiddleware } from '../shared/libs/rest/index.js';
 import { getMongoURI } from '../shared/helpers/index.js';
 import { Component } from '../shared/types/index.js';
 
@@ -39,10 +39,13 @@ export class RestApplication {
 
   private initMiddleware(): void {
     const uploadDirectory = this.config.get('UPLOAD_DIRECTORY');
+    const parseTokenMiddleware = new ParseTokenMiddleware(this.config.get('JWT_SECRET'));
     mkdirSync(uploadDirectory, { recursive: true });
 
     this.server.use(express.json());
+    this.server.use('/static', express.static('markup/img'));
     this.server.use('/upload', express.static(uploadDirectory));
+    this.server.use(parseTokenMiddleware.execute.bind(parseTokenMiddleware));
   }
 
   private initControllers(): void {

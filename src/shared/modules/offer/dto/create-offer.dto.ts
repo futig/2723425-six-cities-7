@@ -8,8 +8,6 @@ import {
   IsDefined,
   IsIn,
   IsInt,
-  IsMongoId,
-  IsOptional,
   IsString,
   IsUrl,
   Length,
@@ -28,9 +26,6 @@ export class CreateOfferDto {
   @IsString()
   @Length(20, 1024)
   public description!: string;
-
-  @IsOptional()
-  public postDate!: Date;
 
   @IsIn([...Cities])
   public city!: City;
@@ -70,9 +65,6 @@ export class CreateOfferDto {
   @ArrayUnique()
   @IsIn([...Goods], { each: true })
   public goods!: Good[];
-
-  @IsMongoId()
-  public authorId!: string;
 
   @IsDefined()
   @ValidateNested()

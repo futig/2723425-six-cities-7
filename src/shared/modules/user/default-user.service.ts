@@ -63,4 +63,13 @@ export class DefaultUserService implements UserService {
       .findByIdAndUpdate(userId, { $pull: { favorites: offerId } }, { returnDocument: 'after' })
       .exec();
   }
+
+  public async findFavoriteIds(userId: string): Promise<string[]> {
+    const user = await this.userModel
+      .findById(userId)
+      .select('favorites')
+      .exec();
+
+    return user?.favorites.map((offerId) => offerId.toString()) ?? [];
+  }
 }

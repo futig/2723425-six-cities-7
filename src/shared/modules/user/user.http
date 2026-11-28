@@ -30,8 +30,9 @@ Authorization: Bearer <token>
 ###
 
 ## Загрузить аватар пользователя
-# Замените идентификатор пользователя и путь к JPG/PNG-файлу.
-POST http://localhost:4000/users/6329c3d6a04ab1061c6425ea/avatar HTTP/1.1
+# Замените путь к JPG/PNG-файлу. Пользователь определяется по токену.
+POST http://localhost:4000/users/avatar HTTP/1.1
+Authorization: Bearer <token>
 Content-Type: multipart/form-data; boundary=----SixCitiesBoundary
 
 ------SixCitiesBoundary

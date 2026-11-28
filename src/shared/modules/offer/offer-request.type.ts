@@ -18,5 +18,5 @@ export type QueryPremiumOffers = {
 export type IndexOffersRequest = Request<Record<string, never>, RequestBody, RequestBody, QueryOffers>;
 export type PremiumOffersRequest = Request<Record<string, never>, RequestBody, RequestBody, QueryPremiumOffers>;
 export type OfferIdRequest = Request<ParamOfferId>;
-export type CreateOfferRequest = Request<Record<string, never>, RequestBody, Omit<CreateOfferDto, 'postDate'>>;
+export type CreateOfferRequest = Request<Record<string, never>, RequestBody, CreateOfferDto>;
 export type UpdateOfferRequest = Request<ParamOfferId, RequestBody, UpdateOfferDto>;

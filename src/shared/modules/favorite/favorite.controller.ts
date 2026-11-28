@@ -6,13 +6,12 @@ import {
   BaseController,
   DocumentExistsMiddleware,
   HttpMethod,
-  ValidateDtoMiddleware,
+  PrivateRouteMiddleware,
   ValidateObjectIdMiddleware,
 } from '../../libs/rest/index.js';
 import { Component } from '../../types/index.js';
 import { OfferPreviewRdo, OfferRdo, OfferService } from '../offer/index.js';
 import { UserService } from '../user/index.js';
-import { FavoriteQueryDto } from './dto/favorite-query.dto.js';
 import { FavoriteIndexRequest, FavoriteOfferRequest } from './favorite-request.type.js';
 
 @injectable()
@@ -29,19 +28,15 @@ export class FavoriteController extends BaseController {
       path: '/',
       method: HttpMethod.Get,
       handler: this.index,
-      middlewares: [
-        new ValidateDtoMiddleware(FavoriteQueryDto, 'query'),
-        new DocumentExistsMiddleware(this.userService, 'User', 'userId', 'query'),
-      ],
+      middlewares: [new PrivateRouteMiddleware()],
     });
     this.addRoute({
       path: '/:offerId',
       method: HttpMethod.Post,
       handler: this.add,
       middlewares: [
+        new PrivateRouteMiddleware(),
         new ValidateObjectIdMiddleware('offerId'),
-        new ValidateDtoMiddleware(FavoriteQueryDto, 'query'),
-        new DocumentExistsMiddleware(this.userService, 'User', 'userId', 'query'),
         new DocumentExistsMiddleware(this.offerService, 'Offer', 'offerId'),
       ],
     });
@@ -50,16 +45,15 @@ export class FavoriteController extends BaseController {
       method: HttpMethod.Delete,
       handler: this.remove,
       middlewares: [
+        new PrivateRouteMiddleware(),
         new ValidateObjectIdMiddleware('offerId'),
-        new ValidateDtoMiddleware(FavoriteQueryDto, 'query'),
-        new DocumentExistsMiddleware(this.userService, 'User', 'userId', 'query'),
         new DocumentExistsMiddleware(this.offerService, 'Offer', 'offerId'),
       ],
     });
   }
 
-  public async index({ query }: FavoriteIndexRequest, res: Response): Promise<void> {
-    const offers = await this.offerService.findFavorites(query.userId!);
+  public async index({ tokenPayload }: FavoriteIndexRequest, res: Response): Promise<void> {
+    const offers = await this.offerService.findFavorites(tokenPayload!.id);
     const favorites = offers.map((offer) => ({
       ...offer.toObject({ virtuals: true }),
       isFavorite: true,
@@ -68,9 +62,9 @@ export class FavoriteController extends BaseController {
     this.ok(res, fillDTO(OfferPreviewRdo, favorites));
   }
 
-  public async add({ params, query }: FavoriteOfferRequest, res: Response): Promise<void> {
+  public async add({ params, tokenPayload }: FavoriteOfferRequest, res: Response): Promise<void> {
     const offer = (await this.offerService.findById(params.offerId))!;
-    await this.userService.addToFavorites(query.userId!, params.offerId);
+    await this.userService.addToFavorites(tokenPayload!.id, params.offerId);
 
     this.ok(res, fillDTO(OfferRdo, {
       ...offer.toObject({ virtuals: true }),
@@ -78,9 +72,9 @@ export class FavoriteController extends BaseController {
     }));
   }
 
-  public async remove({ params, query }: FavoriteOfferRequest, res: Response): Promise<void> {
+  public async remove({ params, tokenPayload }: FavoriteOfferRequest, res: Response): Promise<void> {
     const offer = (await this.offerService.findById(params.offerId))!;
-    await this.userService.removeFromFavorites(query.userId!, params.offerId);
+    await this.userService.removeFromFavorites(tokenPayload!.id, params.offerId);
 
     this.ok(res, fillDTO(OfferRdo, {
       ...offer.toObject({ virtuals: true }),
