@@ -435,8 +435,6 @@ paths:
           $ref: "#/components/responses/ValidationError"
         "401":
           $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
 
   /images:
     post:
@@ -687,6 +685,9 @@ components:
           example: false
         rating:
           type: number
+          minimum: 0
+          maximum: 5
+          description: Средний рейтинг по комментариям. 0 — оценок пока нет
           example: 4.2
         postDate:
           type: string

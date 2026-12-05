@@ -1,9 +1,12 @@
+import { Transform } from 'class-transformer';
 import { IsEmail, IsIn, IsOptional, IsString, Length, Matches } from 'class-validator';
 import { UserType, UserTypes } from '../../../types/index.js';
 
 export class CreateUserDto {
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
   @IsString()
   @Length(1, 15)
+  @Matches(/\S/)
   public name!: string;
 
   @IsEmail()
