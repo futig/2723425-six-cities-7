@@ -15,4 +15,5 @@ export const Component = {
   OfferController: Symbol.for('OfferController'),
   FavoriteController: Symbol.for('FavoriteController'),
   CommentController: Symbol.for('CommentController'),
+  ImageController: Symbol.for('ImageController'),
 } as const;

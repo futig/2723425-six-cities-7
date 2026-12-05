@@ -36,6 +36,7 @@
     "**/*.test.ts"
   ],
   "ts-node": {
-    "esm": true
+    "esm": true,
+    "files": true
   }
 }

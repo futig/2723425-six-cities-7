@@ -60,10 +60,10 @@ export class ImportCommand implements Command {
   }
 
   public async execute(...parameters: string[]): Promise<void> {
-    const [filename, login, password, host, dbname] = parameters;
+    const [filename] = parameters;
 
-    if (!filename || !login || !password || !host || !dbname) {
-      console.error(chalk.red('Usage: --import <path> <login> <password> <host> <dbname>'));
+    if (!filename) {
+      console.error(chalk.red('Usage: --import <path>'));
       return;
     }
 
@@ -79,8 +79,16 @@ export class ImportCommand implements Command {
     this.salt = config.get('SALT');
     this.failedRowCount = 0;
 
+    const mongoUri = getMongoURI(
+      config.get('DB_USER'),
+      config.get('DB_PASSWORD'),
+      config.get('DB_HOST'),
+      config.get('DB_PORT'),
+      config.get('DB_NAME'),
+    );
+
     try {
-      await this.databaseClient.connect(getMongoURI(login, password, host, config.get('DB_PORT'), dbname));
+      await this.databaseClient.connect(mongoUri);
     } catch (error: unknown) {
       console.error(chalk.red('Can\'t connect to the database'));
       console.error(chalk.red(`Details: ${getErrorMessage(error)}`));

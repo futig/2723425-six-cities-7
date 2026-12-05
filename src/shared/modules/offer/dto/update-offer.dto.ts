@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -11,6 +11,7 @@ import {
   IsString,
   IsUrl,
   Length,
+  Matches,
   Max,
   Min,
   ValidateNested,
@@ -19,14 +20,18 @@ import { Cities, City, Good, Goods, Location, OfferType, OfferTypes } from '../.
 import { LocationDto } from './location.dto.js';
 
 export class UpdateOfferDto {
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
   @ValidateIf((_, value) => value !== undefined)
   @IsString()
   @Length(10, 100)
+  @Matches(/\S/)
   public title?: string;
 
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
   @ValidateIf((_, value) => value !== undefined)
   @IsString()
   @Length(20, 1024)
+  @Matches(/\S/)
   public description?: string;
 
   @ValidateIf((_, value) => value !== undefined)
@@ -34,14 +39,16 @@ export class UpdateOfferDto {
   public city?: City;
 
   @ValidateIf((_, value) => value !== undefined)
-  @IsUrl()
+  // eslint-disable-next-line camelcase
+  @IsUrl({ require_tld: false })
   public previewImage?: string;
 
   @ValidateIf((_, value) => value !== undefined)
   @IsArray()
   @ArrayMinSize(6)
   @ArrayMaxSize(6)
-  @IsUrl({}, { each: true })
+  // eslint-disable-next-line camelcase
+  @IsUrl({ require_tld: false }, { each: true })
   public images?: string[];
 
   @ValidateIf((_, value) => value !== undefined)

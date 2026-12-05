@@ -1,5 +1,6 @@
 import { inject, injectable } from 'inversify';
 import express, { Express } from 'express';
+import cors from 'cors';
 import { mkdirSync } from 'node:fs';
 import { Logger } from '../shared/libs/logger/index.js';
 import { Config, RestSchema } from '../shared/libs/config/index.js';
@@ -21,6 +22,7 @@ export class RestApplication {
     @inject(Component.OfferController) private readonly offerController: Controller,
     @inject(Component.FavoriteController) private readonly favoriteController: Controller,
     @inject(Component.CommentController) private readonly commentController: Controller,
+    @inject(Component.ImageController) private readonly imageController: Controller,
   ) {
     this.server = express();
   }
@@ -42,8 +44,9 @@ export class RestApplication {
     const parseTokenMiddleware = new ParseTokenMiddleware(this.config.get('JWT_SECRET'));
     mkdirSync(uploadDirectory, { recursive: true });
 
+    this.server.use(cors());
     this.server.use(express.json());
-    this.server.use('/static', express.static('markup/img'));
+    this.server.use('/static', express.static(this.config.get('STATIC_DIRECTORY_PATH')));
     this.server.use('/upload', express.static(uploadDirectory));
     this.server.use(parseTokenMiddleware.execute.bind(parseTokenMiddleware));
   }
@@ -53,6 +56,7 @@ export class RestApplication {
     this.server.use('/offers', this.offerController.router);
     this.server.use('/offers', this.commentController.router);
     this.server.use('/favorites', this.favoriteController.router);
+    this.server.use('/images', this.imageController.router);
   }
 
   private initExceptionFilters(): void {
