@@ -1,8 +1,19 @@
 import type { History } from 'history';
-import type { AxiosInstance, AxiosError } from 'axios';
+import type { AxiosError, AxiosInstance } from 'axios';
 import { createAsyncThunk } from '@reduxjs/toolkit';
 
-import type { UserAuth, User, Offer, Comment, CommentAuth, FavoriteAuth, UserRegister, NewOffer } from '../types/types';
+import type {
+  Comment,
+  CommentAuth,
+  FavoriteAuth,
+  NewOffer,
+  Offer,
+  OfferPreview,
+  UpdateOffer,
+  User,
+  UserAuth,
+  UserRegister,
+} from '../types/types';
 import { ApiRoute, AppRoute, HttpCode } from '../const';
 import { Token } from '../utils';
 
@@ -10,6 +21,9 @@ type Extra = {
   api: AxiosInstance;
   history: History;
 }
+
+const getCommentsUrl = (id: Offer['id']) =>
+  `${ApiRoute.Offers}/${id}/comments`;
 
 export const Action = {
   FETCH_OFFERS: 'offers/fetch',
@@ -28,20 +42,20 @@ export const Action = {
   REGISTER_USER: 'user/register'
 };
 
-export const fetchOffers = createAsyncThunk<Offer[], undefined, { extra: Extra }>(
+export const fetchOffers = createAsyncThunk<OfferPreview[], undefined, { extra: Extra }>(
   Action.FETCH_OFFERS,
   async (_, { extra }) => {
     const { api } = extra;
-    const { data } = await api.get<Offer[]>(ApiRoute.Offers);
+    const { data } = await api.get<OfferPreview[]>(ApiRoute.Offers);
 
     return data;
   });
 
-export const fetchFavoriteOffers = createAsyncThunk<Offer[], undefined, { extra: Extra }>(
+export const fetchFavoriteOffers = createAsyncThunk<OfferPreview[], undefined, { extra: Extra }>(
   Action.FETCH_FAVORITE_OFFERS,
   async (_, { extra }) => {
     const { api } = extra;
-    const { data } = await api.get<Offer[]>(ApiRoute.Favorite);
+    const { data } = await api.get<OfferPreview[]>(ApiRoute.Favorites);
 
     return data;
   });
@@ -66,35 +80,47 @@ export const fetchOffer = createAsyncThunk<Offer, Offer['id'], { extra: Extra }>
     }
   });
 
-export const postOffer = createAsyncThunk<void, NewOffer, { extra: Extra }>(
+export const postOffer = createAsyncThunk<Offer, NewOffer, { extra: Extra }>(
   Action.POST_OFFER,
-  async (newOffer, { extra }) => {
+  async (newOffer, { extra, dispatch }) => {
     const { api, history } = extra;
     const { data } = await api.post<Offer>(ApiRoute.Offers, newOffer);
+
+    void dispatch(fetchOffers()).catch(() => undefined);
     history.push(`${AppRoute.Property}/${data.id}`);
+
+    return data;
   });
 
-export const editOffer = createAsyncThunk<void, Offer, { extra: Extra }>(
+export const editOffer = createAsyncThunk<Offer, UpdateOffer, { extra: Extra }>(
   Action.EDIT_OFFER,
-  async (offer, { extra }) => {
+  async ({ id, ...offer }, { extra, dispatch }) => {
     const { api, history } = extra;
-    const { data } = await api.patch<Offer>(`${ApiRoute.Offers}/${offer.id}`, offer);
+    const { data } = await api.patch<Offer>(`${ApiRoute.Offers}/${id}`, offer);
+
+    void dispatch(fetchOffers()).catch(() => undefined);
     history.push(`${AppRoute.Property}/${data.id}`);
+
+    return data;
   });
 
 export const deleteOffer = createAsyncThunk<void, string, { extra: Extra }>(
   Action.DELETE_OFFER,
-  async (id, { extra }) => {
+  async (id, { extra, dispatch }) => {
     const { api, history } = extra;
     await api.delete(`${ApiRoute.Offers}/${id}`);
+
+    void dispatch(fetchOffers()).catch(() => undefined);
     history.push(AppRoute.Root);
   });
 
-export const fetchPremiumOffers = createAsyncThunk<Offer[], string, { extra: Extra }>(
+export const fetchPremiumOffers = createAsyncThunk<OfferPreview[], string, { extra: Extra }>(
   Action.FETCH_PREMIUM_OFFERS,
   async (cityName, { extra }) => {
     const { api } = extra;
-    const { data } = await api.get<Offer[]>(`${ApiRoute.Premium}?city=${cityName}`);
+    const { data } = await api.get<OfferPreview[]>(ApiRoute.Premium, {
+      params: { city: cityName },
+    });
 
     return data;
   });
@@ -103,20 +129,26 @@ export const fetchComments = createAsyncThunk<Comment[], Offer['id'], { extra: E
   Action.FETCH_COMMENTS,
   async (id, { extra }) => {
     const { api } = extra;
-    const { data } = await api.get<Comment[]>(`${ApiRoute.Comments}/${id}`);
+    const { data } = await api.get<Comment[]>(getCommentsUrl(id));
 
     return data;
   });
 
-export const fetchUserStatus = createAsyncThunk<UserAuth['email'], undefined, { extra: Extra }>(
+export const fetchUserStatus = createAsyncThunk<User, undefined, { extra: Extra }>(
   Action.FETCH_USER_STATUS,
-  async (_, { extra }) => {
+  async (_, { extra, dispatch }) => {
     const { api } = extra;
+
+    if (!Token.get()) {
+      return Promise.reject(new Error('Authorization token is missing.'));
+    }
 
     try {
       const { data } = await api.get<User>(ApiRoute.Login);
 
-      return data.email;
+      void dispatch(fetchFavoriteOffers()).catch(() => undefined);
+
+      return data;
     } catch (error) {
       const axiosError = error as AxiosError;
 
@@ -128,70 +160,80 @@ export const fetchUserStatus = createAsyncThunk<UserAuth['email'], undefined, { 
     }
   });
 
-export const loginUser = createAsyncThunk<UserAuth['email'], UserAuth, { extra: Extra }>(
+export const loginUser = createAsyncThunk<User, UserAuth, { extra: Extra }>(
   Action.LOGIN_USER,
-  async ({ email, password }, { extra }) => {
+  async ({ email, password }, { extra, dispatch }) => {
     const { api, history } = extra;
-    const { data } = await api.post<User & { token: string }>(ApiRoute.Login, { email, password });
-    const { token } = data;
+    const { data } = await api.post<{ token: string }>(ApiRoute.Login, { email, password });
 
-    Token.save(token);
+    Token.save(data.token);
+
+    const { data: user } = await api.get<User>(ApiRoute.Login);
+
+    void dispatch(fetchOffers()).catch(() => undefined);
+    void dispatch(fetchFavoriteOffers()).catch(() => undefined);
     history.push(AppRoute.Root);
 
-    return email;
+    return user;
   });
 
 export const logoutUser = createAsyncThunk<void, undefined, { extra: Extra }>(
   Action.LOGOUT_USER,
-  async (_, { extra }) => {
-    const { api } = extra;
-    await api.delete(ApiRoute.Logout);
+  async (_, { extra, dispatch }) => {
+    const { history } = extra;
 
     Token.drop();
+
+    void dispatch(fetchOffers()).catch(() => undefined);
+    history.push(AppRoute.Root);
   });
 
 export const registerUser = createAsyncThunk<void, UserRegister, { extra: Extra }>(
   Action.REGISTER_USER,
-  async ({ email, password, name, avatar, isPro }, { extra }) => {
+  async ({ avatar, ...userData }, { extra }) => {
     const { api, history } = extra;
-    const { data } = await api.post<{id: string }>(ApiRoute.Register, { email, password, name, isPro });
+
+    await api.post<User>(ApiRoute.Register, userData);
+
     if (avatar) {
-      const payload = new FormData();
-      payload.append('avatar', avatar);
-      await api.post(`/${data.id}${ApiRoute.Avatar}`, payload, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      try {
+        const { data } = await api.post<{ token: string }>(ApiRoute.Login, {
+          email: userData.email,
+          password: userData.password,
+        });
+
+        Token.save(data.token);
+
+        const payload = new FormData();
+        payload.append('avatar', avatar);
+        await api.post(ApiRoute.Avatar, payload);
+      } catch {
+        // The error is already shown by the response interceptor.
+        // Registration itself has succeeded, so the user can still sign in.
+      } finally {
+        Token.drop();
+      }
     }
+
     history.push(AppRoute.Login);
   });
 
-
-export const postComment = createAsyncThunk<Comment[], CommentAuth, { extra: Extra }>(
+export const postComment = createAsyncThunk<Comment, CommentAuth & { id: string }, { extra: Extra }>(
   Action.POST_COMMENT,
-  async ({ id, comment, rating }, { extra }) => {
+  async ({ id, ...comment }, { extra }) => {
     const { api } = extra;
-    const { data } = await api.post<Comment[]>(`${ApiRoute.Comments}/${id}`, { comment, rating });
+    const { data } = await api.post<Comment>(getCommentsUrl(id), comment);
 
     return data;
   });
 
 export const postFavorite = createAsyncThunk<Offer, FavoriteAuth, { extra: Extra }>(
   Action.POST_FAVORITE,
-  async ({ id, status }, { extra }) => {
-    const { api, history } = extra;
+  async ({ id, isFavorite }, { extra }) => {
+    const { api } = extra;
+    const { data } = isFavorite
+      ? await api.post<Offer>(`${ApiRoute.Favorites}/${id}`)
+      : await api.delete<Offer>(`${ApiRoute.Favorites}/${id}`);
 
-    try {
-      const { data } = await api.post<Offer>(`${ApiRoute.Favorite}/${id}/${status}`);
-
-      return data;
-    } catch (error) {
-      const axiosError = error as AxiosError;
-
-      if (axiosError.response?.status === HttpCode.NoAuth) {
-        history.push(AppRoute.Login);
-      }
-
-      return Promise.reject(error);
-    }
+    return data;
   });
-

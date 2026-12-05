@@ -13,9 +13,9 @@ import {
   deleteOffer,
 } from '../../store/action';
 import Spinner from '../../components/spinner/spinner';
-import { capitalize, getStarsWidth, pluralize } from '../../utils';
+import { capitalize, getAssetUrl, getStarsWidth, pluralize } from '../../utils';
 import { CommentAuth } from '../../types/types';
-import { getIsAuthorized } from '../../store/user-process/selectors';
+import { getIsAuthorized, getUser } from '../../store/user-process/selectors';
 import {
   getIsOfferLoading,
   getPremiumOffers,
@@ -23,9 +23,8 @@ import {
   selectComments,
   getCommentStatus,
 } from '../../store/site-data/selectors';
-import { getUser } from '../../store/user-process/selectors';
 import Bookmark from '../../components/bookmark/bookmark';
-import { AppRoute } from '../../const';
+import { AppRoute, CityLocation } from '../../const';
 
 const Property = (): JSX.Element | null => {
   const params = useParams();
@@ -48,7 +47,7 @@ const Property = (): JSX.Element | null => {
 
   useEffect(() => {
     if (offer) {
-      dispatch(fetchPremiumOffers(offer.city.name));
+      dispatch(fetchPremiumOffers(offer.city));
     }
   }, [dispatch, offer]);
 
@@ -72,19 +71,20 @@ const Property = (): JSX.Element | null => {
     maxAdults,
     price,
     goods,
-    host,
+    author,
     description,
     city,
     location,
   } = offer;
-  const isAuthor = host.email === user;
-  const locations = premiumOffers.map(
-    ({ id: premiumId, location: premiumLocation }) => ({
-      id: premiumId,
-      ...premiumLocation,
-    })
-  );
-  locations.push({ id, ...location });
+  const isAuthor = user?.id === author.id;
+  const cityLocation = CityLocation[city];
+  const locations = [
+    { id, ...location },
+    ...premiumOffers.flatMap((premiumOffer) => premiumOffer.location
+      ? [{ id: premiumOffer.id, ...premiumOffer.location }]
+      : []
+    ),
+  ];
 
   const handleDeleteClick = () => {
     dispatch(deleteOffer(id));
@@ -102,7 +102,7 @@ const Property = (): JSX.Element | null => {
             <div className="property__gallery">
               {images.map((image) => (
                 <div key={image} className="property__image-wrapper">
-                  <img className="property__image" src={image} alt="Studio" />
+                  <img className="property__image" src={getAssetUrl(image)} alt="Studio" />
                 </div>
               ))}
             </div>
@@ -135,15 +135,21 @@ const Property = (): JSX.Element | null => {
                   </button>
                 </div>
               )}
-              <div className="property__rating rating">
-                <div className="property__stars rating__stars">
-                  <span style={{ width: getStarsWidth(rating) }} />
-                  <span className="visually-hidden">Rating</span>
+              {rating > 0 ? (
+                <div className="property__rating rating">
+                  <div className="property__stars rating__stars">
+                    <span style={{ width: getStarsWidth(rating) }} />
+                    <span className="visually-hidden">Rating</span>
+                  </div>
+                  <span className="property__rating-value rating__value">
+                    {rating}
+                  </span>
                 </div>
-                <span className="property__rating-value rating__value">
-                  {rating}
-                </span>
-              </div>
+              ) : (
+                <div className="property__rating">
+                  <span>No reviews yet</span>
+                </div>
+              )}
               <ul className="property__features">
                 <li className="property__feature property__feature--entire">
                   {capitalize(type)}
@@ -176,19 +182,19 @@ const Property = (): JSX.Element | null => {
                 <div className="property__host-user user">
                   <div
                     className={`property__avatar-wrapper${
-                      host.isPro ? ' property__avatar-wrapper--pro' : ''
+                      author.type === 'pro' ? ' property__avatar-wrapper--pro' : ''
                     } user__avatar-wrapper`}
                   >
                     <img
                       className="property__avatar user__avatar"
-                      src={host.avatarUrl}
+                      src={getAssetUrl(author.avatarPath)}
                       width={74}
                       height={74}
-                      alt={host.name}
+                      alt={author.name}
                     />
                   </div>
-                  <span className="property__user-name">{host.name}</span>
-                  {host.isPro && (
+                  <span className="property__user-name">{author.name}</span>
+                  {author.type === 'pro' && (
                     <span className="property__user-status">Pro</span>
                   )}
                 </div>
@@ -205,7 +211,7 @@ const Property = (): JSX.Element | null => {
             </div>
           </div>
           <Map
-            city={city}
+            city={{ name: city, location: cityLocation }}
             locations={locations}
             activeOffer={id}
             place="property"

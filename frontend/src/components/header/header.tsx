@@ -5,11 +5,28 @@ import { useAppDispatch, useAppSelector } from '../../hooks';
 import { getFavoriteOffers } from '../../store/site-data/selectors';
 import { getIsAuthorized, getUser } from '../../store/user-process/selectors';
 import { logoutUser } from '../../store/action';
+import { getAssetUrl } from '../../utils';
 
 const pagesWithoutNavigation = [AppRoute.Login, AppRoute.Register];
 
+const getPageClassName = (pathname: string, isFavoritesEmpty: boolean): string => {
+  if (pathname === AppRoute.Root) {
+    return 'page--gray page--main';
+  }
+
+  if (pagesWithoutNavigation.includes(pathname as AppRoute)) {
+    return 'page--gray page--login';
+  }
+
+  if (pathname === AppRoute.Favorites) {
+    return isFavoritesEmpty ? 'page--favorites-empty' : '';
+  }
+
+  return '';
+};
+
 const Header = () => {
-  const { pathname } = useLocation() as { pathname: AppRoute };
+  const { pathname } = useLocation();
   const dispatch = useAppDispatch();
   const isAuthorized = useAppSelector(getIsAuthorized);
   const user = useAppSelector(getUser);
@@ -21,19 +38,10 @@ const Header = () => {
     }
   };
 
-  const RootClassName: Record<AppRoute, string> = {
-    [AppRoute.Root]: 'page--gray page--main',
-    [AppRoute.Login]: 'page--gray page--login',
-    [AppRoute.Register]: 'page--gray page--login',
-    [AppRoute.Favorites]: favoriteOffers.length === 0 ? 'page--favorites-empty' : '',
-    [AppRoute.Property]: '',
-    [AppRoute.Add]: '',
-    [AppRoute.Edit]: '',
-    [AppRoute.NotFound]: '',
-  };
+  const pageClassName = getPageClassName(pathname, favoriteOffers.length === 0);
 
   return (
-    <div className={`page ${RootClassName[pathname]}`}>
+    <div className={`page ${pageClassName}`.trim()}>
       <header className="header">
         <div className="container">
           <div className="header__wrapper">
@@ -50,7 +58,7 @@ const Header = () => {
             </div>
             <nav className="header__nav">
               <ul className="header__nav-list">
-                {isAuthorized && (
+                {isAuthorized && user && (
                   <>
                     <li className="header__nav-item header__nav-item--new">
                       <Link className="header__nav-link header__nav-link--new" to={AppRoute.Add}>
@@ -62,15 +70,25 @@ const Header = () => {
                         className="header__nav-link header__nav-link--profile"
                         to={AppRoute.Favorites}
                       >
-                        <div className="header__avatar-wrapper user__avatar-wrapper"></div>
+                        <div className="header__avatar-wrapper user__avatar-wrapper">
+                          {user.avatarPath && (
+                            <img
+                              className="user__avatar"
+                              src={getAssetUrl(user.avatarPath)}
+                              alt={user.name}
+                              width={20}
+                              height={20}
+                            />
+                          )}
+                        </div>
                         <span className="header__user-name user__name">
-                          {user}
+                          {user.name}
                         </span>
                         <span className="header__favorite-count">{favoriteOffers.length}</span>
                       </Link>
                     </li>
                   </>)}
-                {!pagesWithoutNavigation.includes(pathname) && (
+                {!pagesWithoutNavigation.includes(pathname as AppRoute) && (
                   <>
                     <li className="header__nav-item">
                       <Link className="header__nav-link" to={isAuthorized ? AppRoute.Root : AppRoute.Login} onClick={handleLogoutClick}>

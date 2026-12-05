@@ -6,7 +6,7 @@ import OfferForm from '../../components/offer-form/offer-form';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { editOffer, fetchOffer } from '../../store/action';
 import { getIsOfferLoading, getOffer } from '../../store/site-data/selectors';
-import { Offer } from '../../types/types';
+import { NewOffer } from '../../types/types';
 
 const EditOffer = (): JSX.Element | null => {
   const params = useParams();
@@ -29,8 +29,23 @@ const EditOffer = (): JSX.Element | null => {
     return null;
   }
 
-  const handleFormSubmit = (offerData: Offer) => {
-    dispatch(editOffer(offerData));
+  const formOffer: NewOffer = {
+    title: offer.title,
+    description: offer.description,
+    city: offer.city,
+    previewImage: offer.previewImage,
+    images: offer.images,
+    isPremium: offer.isPremium,
+    type: offer.type,
+    bedrooms: offer.bedrooms,
+    maxAdults: offer.maxAdults,
+    price: offer.price,
+    goods: offer.goods,
+    location: offer.location,
+  };
+
+  const handleFormSubmit = async (offerData: NewOffer) => {
+    await dispatch(editOffer({ id: offer.id, ...offerData })).unwrap();
   };
 
   return (
@@ -38,7 +53,7 @@ const EditOffer = (): JSX.Element | null => {
       <div className="container">
         <section>
           <h1>Edit offer</h1>
-          <OfferForm offer={offer} onSubmit={handleFormSubmit} />
+          <OfferForm key={offer.id} offer={formOffer} onSubmit={handleFormSubmit} />
         </section>
       </div>
     </main>

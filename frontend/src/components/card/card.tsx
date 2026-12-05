@@ -1,12 +1,12 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
 
-import type { Offer } from '../../types/types';
+import type { OfferPreview } from '../../types/types';
 import { AppRoute } from '../../const';
-import { capitalize, getStarsWidth } from '../../utils';
+import { capitalize, getAssetUrl, getStarsWidth } from '../../utils';
 import Bookmark from '../bookmark/bookmark';
 
-type CardProps = Offer & {
+type CardProps = OfferPreview & {
   onMouseEnter?: (id: string) => void;
   onMouseLeave?: () => void;
   isMini?: boolean;
@@ -46,7 +46,7 @@ const Card = ({
         <Link to={`${AppRoute.Property}/${id}`}>
           <img
             className="place-card__image"
-            src={previewImage}
+            src={getAssetUrl(previewImage)}
             width={isMini ? 150 : 260}
             height={isMini ? 110 : 200}
             alt={title}
@@ -61,17 +61,23 @@ const Card = ({
           </div>
           <Bookmark id={id} isActive={isFavorite} />
         </div>
-        <div className="place-card__rating rating">
-          <div className="place-card__stars rating__stars">
-            <span
-              style={{
-                width: getStarsWidth(rating),
-              }}
-            >
-            </span>
-            <span className="visually-hidden">Rating</span>
+        {rating > 0 ? (
+          <div className="place-card__rating rating">
+            <div className="place-card__stars rating__stars">
+              <span
+                style={{
+                  width: getStarsWidth(rating),
+                }}
+              >
+              </span>
+              <span className="visually-hidden">Rating</span>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="place-card__rating">
+            <span>No reviews yet</span>
+          </div>
+        )}
         <h2 className="place-card__name">
           <Link to={`${AppRoute.Property}/${id}`}>{title}</Link>
         </h2>
@@ -81,4 +87,4 @@ const Card = ({
   );
 };
 
-export default memo(Card, (prevProps, nextProps) => prevProps.isFavorite === nextProps.isFavorite);
+export default memo(Card);

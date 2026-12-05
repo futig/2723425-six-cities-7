@@ -1,15 +1,15 @@
 import type { Comment } from '../../types/types';
 
-import { formatDate, getStarsWidth } from '../../utils';
+import { formatDate, getAssetUrl, getStarsWidth } from '../../utils';
 
-const Review = ({ comment, date, rating, user }: Comment) => {
-  const { name, avatarUrl } = user;
+const Review = ({ text, postDate, rating, author }: Comment) => {
+  const { name, avatarPath } = author;
 
   return (
     <li className="reviews__item">
       <div className="reviews__user user">
         <div className="reviews__avatar-wrapper user__avatar-wrapper">
-          <img className="reviews__avatar user__avatar" src={avatarUrl} width={54} height={54} alt="Reviews avatar" />
+          <img className="reviews__avatar user__avatar" src={getAssetUrl(avatarPath)} width={54} height={54} alt="Reviews avatar" />
         </div>
         <span className="reviews__user-name">
           {name}
@@ -27,9 +27,9 @@ const Review = ({ comment, date, rating, user }: Comment) => {
           </div>
         </div>
         <p className="reviews__text">
-          {comment}
+          {text}
         </p>
-        <time className="reviews__time" dateTime={date}>{formatDate(date)}</time>
+        <time className="reviews__time" dateTime={postDate}>{formatDate(postDate)}</time>
       </div>
     </li>
   );

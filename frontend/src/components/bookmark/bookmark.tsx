@@ -1,23 +1,32 @@
-import { Offer } from '../../types/types';
+import { useNavigate } from 'react-router-dom';
+
+import { OfferPreview } from '../../types/types';
 
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { postFavorite } from '../../store/action';
 import { getIsAuthorized } from '../../store/user-process/selectors';
+import { AppRoute } from '../../const';
 
 type BookmarkProps = {
-    id: Offer['id'];
+    id: OfferPreview['id'];
     isActive: boolean;
     place?: 'place-card' | 'property'
 }
 
 const Bookmark = ({ id, isActive, place = 'place-card' }: BookmarkProps) => {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const isAuthorized = useAppSelector(getIsAuthorized);
 
   const handleButtonClick = () => {
+    if (!isAuthorized) {
+      navigate(AppRoute.Login);
+      return;
+    }
+
     dispatch(postFavorite({
       id,
-      status: isActive ? 0 : 1
+      isFavorite: !isActive
     }));
   };
 

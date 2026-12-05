@@ -38,6 +38,8 @@ const CardList = (): JSX.Element => {
     return <Spinner />;
   }
 
+  const locations = offers.flatMap(({ id, location }) => location ? [{ id, ...location }] : []);
+
   return (
     <div className={`cities__places-container container${isEmpty ? ' cities__places-container page__main--index-empty' : ''}`}>
       {isEmpty ? <CardListEmpty city={activeCity.name} /> : (
@@ -57,7 +59,7 @@ const CardList = (): JSX.Element => {
           </div>
         </section>)}
       <div className="cities__right-section">
-        {!isEmpty && <Map locations={offers.map(({ id, location }) => ({ id, ...location }))} city={activeCity} activeOffer={activeOffer} />}
+        {!isEmpty && <Map locations={locations} city={activeCity} activeOffer={activeOffer} />}
       </div>
     </div>
   );

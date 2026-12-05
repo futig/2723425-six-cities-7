@@ -7,7 +7,7 @@ import Review from '../review/review';
 type ReviewListProps = {
     reviews: Comment[];
     isAuthorized: boolean;
-    onSubmit: (formData: Omit<CommentAuth, 'id'>) => void;
+    onSubmit: (formData: CommentAuth) => void;
     submitStatus: SubmitStatus;
 }
 

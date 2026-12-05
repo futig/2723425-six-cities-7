@@ -7,13 +7,14 @@ import { postOffer } from '../../store/action';
 const emptyOffer: NewOffer = {
   title: '',
   description: '',
-  city: { name: CITIES[0], location: CityLocation[CITIES[0]] },
+  city: CITIES[0],
   previewImage: '',
+  images: [],
   isPremium: false,
   type: 'apartment',
   bedrooms: 1,
   maxAdults: 1,
-  price: 0,
+  price: 100,
   goods: [],
   location: CityLocation[CITIES[0]],
 };
@@ -21,8 +22,8 @@ const emptyOffer: NewOffer = {
 const AddOffer = (): JSX.Element | null => {
   const dispatch = useAppDispatch();
 
-  const handleFormSubmit = (offerData: NewOffer) => {
-    dispatch(postOffer(offerData));
+  const handleFormSubmit = async (offerData: NewOffer) => {
+    await dispatch(postOffer(offerData)).unwrap();
   };
 
   return (

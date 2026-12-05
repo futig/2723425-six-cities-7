@@ -1,4 +1,5 @@
 import type { FormEvent, MouseEvent } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 
 import type { CityName, UserAuth } from '../../types/types';
@@ -10,13 +11,17 @@ import { setCity } from '../../store/site-process/site-process';
 
 const Login = (): JSX.Element => {
   const dispatch = useAppDispatch();
+  const randomCity = useMemo(() => getRandomElement<CityName>(CITIES), []);
 
   const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
+    const formData = new FormData(form);
 
-    const formData = new FormData(form) as Iterable<[UserAuth]>;
-    const data = Object.fromEntries(formData);
+    const data: UserAuth = {
+      email: String(formData.get('email')).trim(),
+      password: String(formData.get('password')),
+    };
 
     dispatch(loginUser(data));
   };
@@ -52,6 +57,8 @@ const Login = (): JSX.Element => {
                 name="password"
                 placeholder="Password"
                 required
+                minLength={6}
+                maxLength={12}
               />
             </div>
             <button
@@ -65,7 +72,7 @@ const Login = (): JSX.Element => {
         <section className="locations locations--login locations--current">
           <div className="locations__item">
             <Link className="locations__item-link" onClick={handleLinkClick} to={AppRoute.Root}>
-              <span>{getRandomElement<CityName>(CITIES)}</span>
+              <span>{randomCity}</span>
             </Link>
           </div>
         </section>

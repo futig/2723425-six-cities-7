@@ -1,5 +1,5 @@
 import type { FormEvent, MouseEvent, ChangeEvent } from 'react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import type { CityName, UserRegister } from '../../types/types';
@@ -12,6 +12,7 @@ import { setCity } from '../../store/site-process/site-process';
 const Register = (): JSX.Element => {
   const dispatch = useAppDispatch();
   const [avatar, setAvatar] = useState<File | undefined>();
+  const randomCity = useMemo(() => getRandomElement<CityName>(CITIES), []);
 
   const handleAvatarUpload = (evt: ChangeEvent<HTMLInputElement>) => {
     if (!evt.target.files) {
@@ -23,9 +24,15 @@ const Register = (): JSX.Element => {
   const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
+    const formData = new FormData(form);
 
-    const formData = new FormData(form) as Iterable<[UserRegister]>;
-    const data = Object.fromEntries(formData);
+    const data: UserRegister = {
+      name: String(formData.get('name')).trim(),
+      email: String(formData.get('email')).trim(),
+      password: String(formData.get('password')),
+      type: formData.get('isPro') === null ? 'regular' : 'pro',
+      avatar,
+    };
 
     dispatch(registerUser(data));
   };
@@ -119,7 +126,7 @@ const Register = (): JSX.Element => {
         <section className="locations locations--login locations--current">
           <div className="locations__item">
             <Link className="locations__item-link" onClick={handleLinkClick} to={AppRoute.Root}>
-              <span>{getRandomElement<CityName>(CITIES)}</span>
+              <span>{randomCity}</span>
             </Link>
           </div>
         </section>

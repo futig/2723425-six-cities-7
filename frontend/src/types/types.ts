@@ -14,52 +14,67 @@ export type City = {
   location: Location;
 };
 
+export type UserType = 'regular' | 'pro';
+
 export type User = {
+  id: string;
   name: string;
-  avatarUrl: string;
-  isPro: boolean;
   email: string;
+  avatarPath: string;
+  type: UserType;
 };
 
 export type UserAuth = Pick<User, 'email'> & { password: string };
-export type CommentAuth = Pick<Comment, 'comment' | 'rating'> &
-  Pick<Offer, 'id'>;
-export type FavoriteAuth = Pick<Offer, 'id'> & { status: 1 | 0 };
-export type UserRegister = Omit<User, 'avatarUrl'> &
-  Pick<UserAuth, 'password'> & { avatar?: File };
+export type UserRegister = Pick<User, 'name' | 'email' | 'type'> & {
+  password: string;
+  avatar?: File;
+};
 
 export type Comment = {
   id: string;
-  comment: string;
-  date: string;
+  text: string;
+  postDate: string;
   rating: number;
-  user: User;
+  author: User;
 };
 
-export type Offer = {
+export type CommentAuth = Pick<Comment, 'text' | 'rating'>;
+
+export type OfferBase = {
   id: string;
-  price: number;
-  rating: number;
   title: string;
+  type: Type;
+  price: number;
+  city: CityName;
+  previewImage: string;
   isPremium: boolean;
   isFavorite: boolean;
-  city: City;
-  location: Location;
-  previewImage: string;
-  type: Type;
-  bedrooms: number;
-  description: string;
-  goods: string[];
-  host: User;
-  images: string[];
-  maxAdults: number;
+  rating: number;
+  postDate: string;
+  commentCount: number;
+  location?: Location;
 };
+
+export type OfferPreview = OfferBase;
+
+export type Offer = OfferBase & {
+  description: string;
+  images: string[];
+  bedrooms: number;
+  maxAdults: number;
+  goods: string[];
+  author: User;
+  location: Location;
+};
+
+export type FavoriteAuth = Pick<OfferBase, 'id'> & { isFavorite: boolean };
 
 export type NewOffer = {
   title: string;
   description: string;
-  city: City;
+  city: CityName;
   previewImage: string;
+  images: string[];
   isPremium: boolean;
   type: Type;
   bedrooms: number;
@@ -68,3 +83,5 @@ export type NewOffer = {
   goods: string[];
   location: Location;
 };
+
+export type UpdateOffer = NewOffer & Pick<Offer, 'id'>;
