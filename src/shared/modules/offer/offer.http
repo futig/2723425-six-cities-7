@@ -4,6 +4,12 @@ GET http://localhost:4000/offers?limit=10 HTTP/1.1
 
 ###
 
+## Получить список предложений с флагом «Избранное» для текущего пользователя
+GET http://localhost:4000/offers?limit=10 HTTP/1.1
+Authorization: Bearer <token>
+
+###
+
 ## Получить премиальные предложения для города
 GET http://localhost:4000/offers/premium?city=Amsterdam HTTP/1.1
 
@@ -16,6 +22,7 @@ GET http://localhost:4000/offers/6329c3d6a04ab1061c6425ea HTTP/1.1
 
 ## Создать новое предложение
 POST http://localhost:4000/offers HTTP/1.1
+Authorization: Bearer <token>
 Content-Type: application/json
 
 {
@@ -37,7 +44,6 @@ Content-Type: application/json
   "maxAdults": 4,
   "price": 120,
   "goods": ["Breakfast", "Washer"],
-  "authorId": "6329c3d6a04ab1061c6425ea",
   "location": {
     "latitude": 52.370216,
     "longitude": 4.895168
@@ -48,6 +54,7 @@ Content-Type: application/json
 
 ## Обновить предложение
 PATCH http://localhost:4000/offers/6329c3d6a04ab1061c6425ea HTTP/1.1
+Authorization: Bearer <token>
 Content-Type: application/json
 
 {
@@ -59,5 +66,6 @@ Content-Type: application/json
 
 ## Удалить предложение
 DELETE http://localhost:4000/offers/6329c3d6a04ab1061c6425ea HTTP/1.1
+Authorization: Bearer <token>
 
 ###

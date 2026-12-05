@@ -11,6 +11,7 @@ export type RestSchema = {
   DB_PASSWORD: string;
   DB_NAME: string;
   SALT: string;
+  JWT_SECRET: string;
   UPLOAD_DIRECTORY: string;
 };
 
@@ -55,6 +56,12 @@ export const configRestSchema = convict<RestSchema>({
     doc: 'Salt for password hash',
     format: String,
     env: 'SALT',
+    default: null,
+  },
+  JWT_SECRET: {
+    doc: 'Secret for signing JWT',
+    format: String,
+    env: 'JWT_SECRET',
     default: null,
   },
   UPLOAD_DIRECTORY: {

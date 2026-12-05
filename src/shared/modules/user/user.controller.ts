@@ -2,25 +2,25 @@ import { inject, injectable } from 'inversify';
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import {
+  AnonymousRouteMiddleware,
   BaseController,
-  DocumentExistsMiddleware,
   HttpError,
   HttpMethod,
+  PrivateRouteMiddleware,
   UploadFileMiddleware,
   ValidateDtoMiddleware,
-  ValidateObjectIdMiddleware,
 } from '../../libs/rest/index.js';
 import { Logger } from '../../libs/logger/index.js';
 import { Config, RestSchema } from '../../libs/config/index.js';
 import { Component } from '../../types/index.js';
 import { fillDTO } from '../../helpers/index.js';
+import { AuthService } from '../auth/index.js';
 import { UserService } from './user-service.interface.js';
 import { CreateUserRequest } from './create-user-request.type.js';
 import { LoginUserRequest } from './login-user-request.type.js';
 import { UserRdo } from './rdo/user.rdo.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { LoginUserDto } from './dto/login-user.dto.js';
-import { UploadAvatarRequest } from './upload-avatar-request.type.js';
 
 @injectable()
 export class UserController extends BaseController {
@@ -28,6 +28,7 @@ export class UserController extends BaseController {
     @inject(Component.Logger) protected readonly logger: Logger,
     @inject(Component.UserService) private readonly userService: UserService,
     @inject(Component.Config) private readonly config: Config<RestSchema>,
+    @inject(Component.AuthService) private readonly authService: AuthService,
   ) {
     super(logger);
     this.logger.info('Register routes for UserController…');
@@ -36,7 +37,10 @@ export class UserController extends BaseController {
       path: '/register',
       method: HttpMethod.Post,
       handler: this.create,
-      middlewares: [new ValidateDtoMiddleware(CreateUserDto)],
+      middlewares: [
+        new AnonymousRouteMiddleware(),
+        new ValidateDtoMiddleware(CreateUserDto),
+      ],
     });
     this.addRoute({
       path: '/login',
@@ -44,15 +48,19 @@ export class UserController extends BaseController {
       handler: this.login,
       middlewares: [new ValidateDtoMiddleware(LoginUserDto)],
     });
-    this.addRoute({ path: '/login', method: HttpMethod.Get, handler: this.checkAuthenticate });
     this.addRoute({
-      path: '/:userId/avatar',
+      path: '/login',
+      method: HttpMethod.Get,
+      handler: this.checkAuthenticate,
+      middlewares: [new PrivateRouteMiddleware()],
+    });
+    this.addRoute({
+      path: '/avatar',
       method: HttpMethod.Post,
       handler: this.uploadAvatar,
       middlewares: [
-        new ValidateObjectIdMiddleware('userId'),
+        new PrivateRouteMiddleware(),
         new UploadFileMiddleware(this.config.get('UPLOAD_DIRECTORY'), 'avatar'),
-        new DocumentExistsMiddleware(this.userService, 'User', 'userId'),
       ],
     });
   }
@@ -72,7 +80,7 @@ export class UserController extends BaseController {
     this.created(res, fillDTO(UserRdo, result));
   }
 
-  public async uploadAvatar(req: UploadAvatarRequest, res: Response): Promise<void> {
+  public async uploadAvatar(req: Request, res: Response): Promise<void> {
     if (!req.file) {
       throw new HttpError(
         StatusCodes.BAD_REQUEST,
@@ -82,25 +90,30 @@ export class UserController extends BaseController {
     }
 
     const avatarPath = `${req.protocol}://${req.get('host')}/upload/${req.file.filename}`;
-    await this.userService.updateById(req.params.userId, { avatarPath });
+    await this.userService.updateById(req.tokenPayload!.id, { avatarPath });
     this.created(res, { avatarPath });
   }
 
-  public async login({ body }: LoginUserRequest, _res: Response): Promise<void> {
-    const existsUser = await this.userService.findByEmail(body.email);
+  public async login({ body }: LoginUserRequest, res: Response): Promise<void> {
+    const user = await this.authService.verify(body);
+    const token = await this.authService.authenticate(user);
 
-    if (!existsUser) {
+    this.ok(res, { token });
+  }
+
+  public async checkAuthenticate({ tokenPayload }: Request, res: Response): Promise<void> {
+    const user = tokenPayload
+      ? await this.userService.findById(tokenPayload.id)
+      : null;
+
+    if (!user) {
       throw new HttpError(
         StatusCodes.UNAUTHORIZED,
-        `User with email "${body.email}" not found.`,
+        'User not found.',
         'UserController',
       );
     }
 
-    throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Not implemented', 'UserController');
-  }
-
-  public async checkAuthenticate(_req: Request, _res: Response): Promise<void> {
-    throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Not implemented', 'UserController');
+    this.ok(res, fillDTO(UserRdo, user));
   }
 }

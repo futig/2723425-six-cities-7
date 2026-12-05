@@ -15,14 +15,15 @@ export class RestConfig implements Config<RestSchema> {
     const parsedOutput = config({ quiet: true });
 
     if (parsedOutput.error) {
-      throw new Error('Can\'t read .env file. Perhaps the file does not exist.');
+      this.logger.warn('.env file not found. Using process environment variables.');
+    } else {
+      this.logger.info('.env file found and successfully parsed!');
     }
 
     configRestSchema.load({});
     configRestSchema.validate({ allowed: 'strict' });
 
     this.config = configRestSchema.getProperties();
-    this.logger.info('.env file found and successfully parsed!');
   }
 
   public get<T extends keyof RestSchema>(key: T): RestSchema[T] {
