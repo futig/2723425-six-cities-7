@@ -90,6 +90,6 @@ export class RestApplication {
 
     this.logger.info('Try to init server…');
     await this.initServer();
-    this.logger.info(`Server started on http://localhost:${this.config.get('PORT')}`);
+    this.logger.info(`Server started on ${this.config.get('PUBLIC_URL')}`);
   }
 }

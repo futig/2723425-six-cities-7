@@ -1,6 +1,5 @@
+import { API_URL } from './config';
 import { MAX_PERCENT_STARS_WIDTH, STARS_COUNT } from './const';
-
-const BACKEND_URL = process.env.REACT_APP_API_URL || 'http://localhost:4000';
 
 export const formatDate = (date: string) => new Intl.DateTimeFormat(
   'en-US',
@@ -25,14 +24,14 @@ export const getAssetUrl = (path?: string): string => {
   const normalizedPath = path.replace(/^\/+/, '');
 
   if (normalizedPath.startsWith('static/') || normalizedPath.startsWith('upload/')) {
-    return `${BACKEND_URL.replace(/\/+$/, '')}/${normalizedPath}`;
+    return `${API_URL}/${normalizedPath}`;
   }
 
   if (normalizedPath.includes('/')) {
     return `${window.location.origin}/${normalizedPath}`;
   }
 
-  return `${BACKEND_URL.replace(/\/+$/, '')}/static/${normalizedPath}`;
+  return `${API_URL}/static/${normalizedPath}`;
 };
 
 export const getRandomElement = <T>(array: readonly T[]): T => array[Math.floor(Math.random() * array.length)];

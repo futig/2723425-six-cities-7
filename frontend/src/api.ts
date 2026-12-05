@@ -1,9 +1,9 @@
 import axios, { AxiosError, AxiosInstance, AxiosRequestConfig } from 'axios';
 import { toast } from 'react-toastify';
 
+import { API_URL } from './config';
 import { Token } from './utils';
 
-const BACKEND_URL = process.env.REACT_APP_API_URL || 'http://localhost:4000';
 const REQUEST_TIMEOUT = 10000;
 
 type ApiError = {
@@ -28,7 +28,7 @@ const getErrorMessage = (error: AxiosError<ApiError>): string => {
 
 export const createAPI = (): AxiosInstance => {
   const api = axios.create({
-    baseURL: BACKEND_URL,
+    baseURL: API_URL,
     timeout: REQUEST_TIMEOUT,
   });
 

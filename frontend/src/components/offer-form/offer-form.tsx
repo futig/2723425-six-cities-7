@@ -22,6 +22,7 @@ enum FormFieldName {
 }
 
 const IMAGES_COUNT = 6;
+const IMAGE_KEYS = Array.from({ length: IMAGES_COUNT }, (_, index) => `image-${index}`);
 
 const TYPE_OPTIONS: Array<{ value: Type; label: string }> = TYPES.map((type) => ({
   value: type,
@@ -227,29 +228,33 @@ const OfferForm = ({
           Fill in {IMAGES_COUNT} image links. The link must point to a JPG or PNG image.
         </p>
         <div className="offer-form__images-list">
-          {imageUrls.map((imageUrl, index) => (
-            <div className="offer-form__image-field" key={`image-${index}`}>
-              <label className="offer-form__image-label" htmlFor={`image-${index}`}>
-                Photo {index + 1}
-              </label>
-              <input
-                className="form__input offer-form__text-input"
-                type="url"
-                placeholder="https://example.com/photo.jpg"
-                id={`image-${index}`}
-                required
-                value={imageUrl}
-                onChange={(e) => handleImageUrlChange(index, e.target.value)}
-              />
-              {imageUrl.trim() && (
-                <img
-                  className="offer-form__image"
-                  src={getAssetUrl(imageUrl)}
-                  alt={`Apartment ${index + 1}`}
+          {IMAGE_KEYS.map((imageKey, index) => {
+            const imageUrl = imageUrls[index];
+
+            return (
+              <div className="offer-form__image-field" key={imageKey}>
+                <label className="offer-form__image-label" htmlFor={imageKey}>
+                  Photo {index + 1}
+                </label>
+                <input
+                  className="form__input offer-form__text-input"
+                  type="url"
+                  placeholder="https://example.com/photo.jpg"
+                  id={imageKey}
+                  required
+                  value={imageUrl}
+                  onChange={(e) => handleImageUrlChange(index, e.target.value)}
                 />
-              )}
-            </div>
-          ))}
+                {imageUrl.trim() && (
+                  <img
+                    className="offer-form__image"
+                    src={getAssetUrl(imageUrl)}
+                    alt={`Apartment ${index + 1}`}
+                  />
+                )}
+              </div>
+            );
+          })}
         </div>
       </fieldset>
       <fieldset className="type-fieldset">
