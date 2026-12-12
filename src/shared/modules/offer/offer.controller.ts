@@ -8,6 +8,9 @@ import {
   HttpError,
   HttpMethod,
   PrivateRouteMiddleware,
+  sendCreated,
+  sendNoContent,
+  sendOk,
   ValidateDtoMiddleware,
   ValidateObjectIdMiddleware,
 } from '../../libs/rest/index.js';
@@ -21,6 +24,7 @@ import { UpdateOfferDto } from './dto/update-offer.dto.js';
 import { UserService } from '../user/index.js';
 import { OfferPreviewRdo } from './rdo/offer-preview.rdo.js';
 import { OfferRdo } from './rdo/offer.rdo.js';
+import { DELETE_OFFER_ACTION, EDIT_OFFER_ACTION, MIN_OFFER_LIMIT } from './offer.constant.js';
 import {
   CreateOfferRequest,
   IndexOffersRequest,
@@ -73,7 +77,7 @@ export class OfferController extends BaseController {
     this.addRoute({
       path: '/:offerId',
       method: HttpMethod.Delete,
-      handler: this.delete,
+      handler: this.remove,
       middlewares: [
         new PrivateRouteMiddleware(),
         new ValidateObjectIdMiddleware('offerId'),
@@ -90,7 +94,7 @@ export class OfferController extends BaseController {
     return new Set(favoriteIds);
   }
 
-  private withFavoriteFlag(
+  private static addFavoriteFlags(
     offers: DocumentType<OfferEntity>[],
     favoriteIds: Set<string>,
   ): Array<Record<string, unknown>> {
@@ -113,7 +117,7 @@ export class OfferController extends BaseController {
   public async index({ query, tokenPayload }: IndexOffersRequest, res: Response): Promise<void> {
     const limit = query.limit === undefined ? undefined : Number(query.limit);
 
-    if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) {
+    if (limit !== undefined && (!Number.isInteger(limit) || limit < MIN_OFFER_LIMIT)) {
       throw new HttpError(
         StatusCodes.BAD_REQUEST,
         `Invalid limit "${query.limit}". Expected a positive integer.`,
@@ -124,7 +128,7 @@ export class OfferController extends BaseController {
     const offers = await this.offerService.find(limit);
     const favoriteIds = await this.getFavoriteIds(tokenPayload?.id);
 
-    this.ok(res, fillDTO(OfferPreviewRdo, this.withFavoriteFlag(offers, favoriteIds)));
+    sendOk(res, fillDTO(OfferPreviewRdo, OfferController.addFavoriteFlags(offers, favoriteIds)));
   }
 
   public async create({ body, tokenPayload }: CreateOfferRequest, res: Response): Promise<void> {
@@ -136,7 +140,7 @@ export class OfferController extends BaseController {
     const offer = await this.offerService.findById(result.id);
     const favoriteIds = await this.getFavoriteIds(tokenPayload!.id);
 
-    this.created(res, fillDTO(OfferRdo, this.withFavoriteFlag([offer!], favoriteIds)[0]));
+    sendCreated(res, fillDTO(OfferRdo, OfferController.addFavoriteFlags([offer!], favoriteIds)[0]));
   }
 
   public async getPremium({ query, tokenPayload }: PremiumOffersRequest, res: Response): Promise<void> {
@@ -153,27 +157,27 @@ export class OfferController extends BaseController {
     const offers = await this.offerService.findPremiumByCity(city);
     const favoriteIds = await this.getFavoriteIds(tokenPayload?.id);
 
-    this.ok(res, fillDTO(OfferPreviewRdo, this.withFavoriteFlag(offers, favoriteIds)));
+    sendOk(res, fillDTO(OfferPreviewRdo, OfferController.addFavoriteFlags(offers, favoriteIds)));
   }
 
   public async show({ params, tokenPayload }: OfferIdRequest, res: Response): Promise<void> {
     const offer = await this.offerService.findById(params.offerId);
     const favoriteIds = await this.getFavoriteIds(tokenPayload?.id);
 
-    this.ok(res, fillDTO(OfferRdo, this.withFavoriteFlag([offer!], favoriteIds)[0]));
+    sendOk(res, fillDTO(OfferRdo, OfferController.addFavoriteFlags([offer!], favoriteIds)[0]));
   }
 
   public async update({ params, body, tokenPayload }: UpdateOfferRequest, res: Response): Promise<void> {
-    await this.assertAuthor(params.offerId, tokenPayload!.id, 'edit');
+    await this.assertAuthor(params.offerId, tokenPayload!.id, EDIT_OFFER_ACTION);
     const offer = await this.offerService.updateById(params.offerId, body);
     const favoriteIds = await this.getFavoriteIds(tokenPayload!.id);
 
-    this.ok(res, fillDTO(OfferRdo, this.withFavoriteFlag([offer!], favoriteIds)[0]));
+    sendOk(res, fillDTO(OfferRdo, OfferController.addFavoriteFlags([offer!], favoriteIds)[0]));
   }
 
-  public async delete({ params, tokenPayload }: OfferIdRequest, res: Response): Promise<void> {
-    await this.assertAuthor(params.offerId, tokenPayload!.id, 'delete');
+  public async remove({ params, tokenPayload }: OfferIdRequest, res: Response): Promise<void> {
+    await this.assertAuthor(params.offerId, tokenPayload!.id, DELETE_OFFER_ACTION);
     await this.offerService.deleteById(params.offerId);
-    this.noContent(res);
+    sendNoContent(res);
   }
 }

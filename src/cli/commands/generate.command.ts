@@ -10,7 +10,7 @@ export class GenerateCommand implements Command {
     return '--generate';
   }
 
-  private async load(url: string): Promise<MockServerData> {
+  private static async load(url: string): Promise<MockServerData> {
     let response: Response;
     try {
       response = await fetch(url);
@@ -25,7 +25,7 @@ export class GenerateCommand implements Command {
     return await response.json() as MockServerData;
   }
 
-  private async write(
+  private static async write(
     filepath: string,
     offerCount: number,
     mockData: MockServerData,
@@ -58,8 +58,8 @@ export class GenerateCommand implements Command {
     }
 
     try {
-      const mockData = await this.load(url);
-      await this.write(filepath, offerCount, mockData, publicUrl);
+      const mockData = await GenerateCommand.load(url);
+      await GenerateCommand.write(filepath, offerCount, mockData, publicUrl);
       console.info(chalk.green(`File ${filepath} was created!`));
     } catch (error: unknown) {
       console.error(chalk.red('Can\'t generate data'));

@@ -4,7 +4,7 @@ import { Map, TileLayer } from 'leaflet';
 import { MAP_TILE_URL } from '../config';
 import type { City } from '../types/types';
 
-const MapSettings = {
+const mapSettings = {
   TILE_LAYER: MAP_TILE_URL,
   ATTRIBUTION: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
 };
@@ -26,9 +26,9 @@ const useMap = (
       });
 
       const layer = new TileLayer(
-        MapSettings.TILE_LAYER,
+        mapSettings.TILE_LAYER,
         {
-          attribution: MapSettings.ATTRIBUTION,
+          attribution: mapSettings.ATTRIBUTION,
         }
       );
 

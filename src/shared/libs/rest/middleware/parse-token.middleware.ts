@@ -7,6 +7,8 @@ import { HttpError } from '../errors/index.js';
 import { TokenPayload } from '../../../modules/auth/types/token-payload.type.js';
 import { JWT_ALGORITHM } from '../../../modules/auth/auth.constant.js';
 
+const BEARER_SCHEME = 'bearer';
+
 function getBearerToken(authorizationHeader?: string): string | null {
   if (!authorizationHeader) {
     return null;
@@ -14,7 +16,7 @@ function getBearerToken(authorizationHeader?: string): string | null {
 
   const [scheme, token, ...rest] = authorizationHeader.split(' ');
 
-  if (scheme?.toLowerCase() !== 'bearer' || !token || rest.length > 0) {
+  if (scheme?.toLowerCase() !== BEARER_SCHEME || !token || rest.length > 0) {
     return null;
   }
 

@@ -1,6 +1,7 @@
 import { defaultClasses, getModelForClass, modelOptions, prop, Ref } from '@typegoose/typegoose';
 import { Cities, City, Good, Goods, Location, OfferType, OfferTypes } from '../../types/index.js';
 import { UserEntity } from '../user/index.js';
+import { MAX_OFFER_RATING, MIN_OFFER_RATING } from './offer.constant.js';
 
 class LocationEntity implements Location {
   @prop({ required: true })
@@ -41,7 +42,7 @@ export class OfferEntity extends defaultClasses.TimeStamps {
   @prop({ required: true })
   public isPremium!: boolean;
 
-  @prop({ default: 0, min: 0, max: 5 })
+  @prop({ default: MIN_OFFER_RATING, min: MIN_OFFER_RATING, max: MAX_OFFER_RATING })
   public rating!: number;
 
   @prop({ required: true, type: () => String, enum: OfferTypes })

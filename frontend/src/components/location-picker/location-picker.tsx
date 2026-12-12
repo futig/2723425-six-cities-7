@@ -3,8 +3,8 @@ import { useRef, useEffect } from 'react';
 
 import type { City, Location } from '../../types/types';
 
-import { URL_MARKER_DEFAULT, ZOOM } from '../../const';
-import useMap from '../../hooks/useMap';
+import { MAP_ICON_ANCHOR, MAP_ICON_SIZE, URL_MARKER_DEFAULT, ZOOM } from '../../const';
+import useMap from '../../hooks/use-map';
 
 type LocationPickerProps = {
   city: City;
@@ -12,10 +12,10 @@ type LocationPickerProps = {
   location: Location;
 };
 
-const customIcon = new Icon({
+const CUSTOM_ICON = new Icon({
   iconUrl: URL_MARKER_DEFAULT,
-  iconSize: [40, 40],
-  iconAnchor: [20, 40],
+  iconSize: MAP_ICON_SIZE,
+  iconAnchor: MAP_ICON_ANCHOR,
 });
 
 const LocationPicker = ({ city, onChange, location }: LocationPickerProps) => {
@@ -40,7 +40,7 @@ const LocationPicker = ({ city, onChange, location }: LocationPickerProps) => {
         },
         {
           draggable: true,
-          icon: customIcon,
+          icon: CUSTOM_ICON,
         }
       );
 

@@ -2,25 +2,25 @@ import { createSelector } from '@reduxjs/toolkit';
 
 import type { State } from '../../types/state';
 import type { OfferPreview, Comment } from '../../types/types';
-import { Comparator, MAX_COMMENTS, StoreSlice, SubmitStatus } from '../../const';
+import { comparators, MAX_COMMENTS, StoreSlice, SubmitStatus } from '../../const';
 import { getCity, getSorting } from '../site-process/selectors';
 
-export const getIsOffersLoading = ({ [StoreSlice.SiteData]: SITE_DATA }: State): boolean => SITE_DATA.isOffersLoading;
-export const getOffers = ({ [StoreSlice.SiteData]: SITE_DATA}: State): OfferPreview[] => SITE_DATA.offers;
+export const getIsOffersLoading = (state: State): boolean => state[StoreSlice.SiteData].isOffersLoading;
+export const getOffers = (state: State): OfferPreview[] => state[StoreSlice.SiteData].offers;
 
-export const getIsFavoriteOffersLoading = ({ [StoreSlice.SiteData]: SITE_DATA }: State): boolean => SITE_DATA.isFavoriteOffersLoading;
-export const getFavoriteOffers = ({ [StoreSlice.SiteData]: SITE_DATA}: State): OfferPreview[] => SITE_DATA.favoriteOffers;
+export const getIsFavoriteOffersLoading = (state: State): boolean => state[StoreSlice.SiteData].isFavoriteOffersLoading;
+export const getFavoriteOffers = (state: State): OfferPreview[] => state[StoreSlice.SiteData].favoriteOffers;
 
-export const getIsOfferLoading = ({ [StoreSlice.SiteData]: SITE_DATA }: State): boolean => SITE_DATA.isOfferLoading;
-export const getOffer = ({ [StoreSlice.SiteData]: SITE_DATA }: State) => SITE_DATA.offer;
+export const getIsOfferLoading = (state: State): boolean => state[StoreSlice.SiteData].isOfferLoading;
+export const getOffer = (state: State) => state[StoreSlice.SiteData].offer;
 
-export const getPremiumOffers = ({ [StoreSlice.SiteData]: SITE_DATA }: State): OfferPreview[] => SITE_DATA.premiumOffers;
-export const getComments = ({ [StoreSlice.SiteData]: SITE_DATA }: State): Comment[] => SITE_DATA.comments;
-export const getCommentStatus = ({ [StoreSlice.SiteData]: SITE_DATA }: State): SubmitStatus => SITE_DATA.commentStatus;
+export const getPremiumOffers = (state: State): OfferPreview[] => state[StoreSlice.SiteData].premiumOffers;
+export const getComments = (state: State): Comment[] => state[StoreSlice.SiteData].comments;
+export const getCommentStatus = (state: State): SubmitStatus => state[StoreSlice.SiteData].commentStatus;
 
 export const selectOffers = createSelector(
   [getOffers, getCity, getSorting],
-  (offers, city, sorting) => offers.filter((offer) => offer.city === city.name).sort(Comparator[sorting])
+  (offers, city, sorting) => offers.filter((offer) => offer.city === city.name).sort(comparators[sorting])
 );
 
 export const selectComments = createSelector(

@@ -3,7 +3,6 @@ export const HttpMethod = {
   Post: 'post',
   Delete: 'delete',
   Patch: 'patch',
-  Put: 'put',
 } as const;
 
 export type HttpMethod = typeof HttpMethod[keyof typeof HttpMethod];

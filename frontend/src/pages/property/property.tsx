@@ -24,7 +24,7 @@ import {
   getCommentStatus,
 } from '../../store/site-data/selectors';
 import Bookmark from '../../components/bookmark/bookmark';
-import { AppRoute, CityLocation } from '../../const';
+import { AppRoute, cityLocations, MIN_OFFER_RATING, PROPERTY_AVATAR_SIZE } from '../../const';
 
 const Property = (): JSX.Element | null => {
   const params = useParams();
@@ -77,7 +77,7 @@ const Property = (): JSX.Element | null => {
     location,
   } = offer;
   const isAuthor = user?.id === author.id;
-  const cityLocation = CityLocation[city];
+  const cityLocation = cityLocations[city];
   const locations = [
     { id, ...location },
     ...premiumOffers.flatMap((premiumOffer) => premiumOffer.location
@@ -135,7 +135,7 @@ const Property = (): JSX.Element | null => {
                   </button>
                 </div>
               )}
-              {rating > 0 ? (
+              {rating > MIN_OFFER_RATING ? (
                 <div className="property__rating rating">
                   <div className="property__stars rating__stars">
                     <span style={{ width: getStarsWidth(rating) }} />
@@ -188,8 +188,8 @@ const Property = (): JSX.Element | null => {
                     <img
                       className="property__avatar user__avatar"
                       src={getAssetUrl(author.avatarPath)}
-                      width={74}
-                      height={74}
+                      width={PROPERTY_AVATAR_SIZE}
+                      height={PROPERTY_AVATAR_SIZE}
                       alt={author.name}
                     />
                   </div>

@@ -4,14 +4,14 @@ import type { UserProcess } from '../../types/state';
 import { fetchUserStatus, loginUser, logoutUser } from '../action';
 import { AuthorizationStatus, StoreSlice } from '../../const';
 
-const initialState: UserProcess = {
+const INITIAL_STATE: UserProcess = {
   authorizationStatus: AuthorizationStatus.Unknown,
   user: null
 };
 
 export const userProcess = createSlice({
   name: StoreSlice.UserProcess,
-  initialState,
+  initialState: INITIAL_STATE,
   reducers: {
     setNoAuth: (state) => {
       state.user = null;

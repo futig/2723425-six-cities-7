@@ -18,7 +18,7 @@ export class DefaultCommentService implements CommentService {
 
   public async create(offerId: string, dto: CreateCommentDto & { authorId: string }): Promise<DocumentType<CommentEntity>> {
     const comment = await this.commentModel.create({ ...dto, offerId });
-    await this.offerService.incCommentCount(offerId, dto.rating);
+    await this.offerService.incrementCommentCount(offerId, dto.rating);
     this.logger.info(`New comment created for offer: ${offerId}`);
 
     return comment.populate('authorId');

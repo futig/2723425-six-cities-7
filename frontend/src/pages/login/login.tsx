@@ -6,7 +6,7 @@ import type { CityName, UserAuth } from '../../types/types';
 import { useAppDispatch } from '../../hooks';
 import { loginUser } from '../../store/action';
 import { getRandomElement } from '../../utils';
-import { AppRoute, CITIES } from '../../const';
+import { AppRoute, CITIES, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../../const';
 import { setCity } from '../../store/site-process/site-process';
 
 const Login = (): JSX.Element => {
@@ -57,8 +57,8 @@ const Login = (): JSX.Element => {
                 name="password"
                 placeholder="Password"
                 required
-                minLength={6}
-                maxLength={12}
+                minLength={PASSWORD_MIN_LENGTH}
+                maxLength={PASSWORD_MAX_LENGTH}
               />
             </div>
             <button

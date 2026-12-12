@@ -1,6 +1,6 @@
 import { OfferGenerator } from './offer-generator.interface.js';
-import { Cities, CityLocations, Goods, MockServerData, OfferTypes, UserTypes } from '../../types/index.js';
-import { generateRandomValue, getRandomItem, getRandomItems, toAbsoluteAssetUrl } from '../../helpers/index.js';
+import { Cities, cityLocations, Goods, MockServerData, OfferTypes, UserTypes } from '../../types/index.js';
+import { getRandomItem, getRandomItems, getAbsoluteAssetUrl, generateRandomValue } from '../../helpers/index.js';
 
 const IMAGES_COUNT = 6;
 
@@ -32,9 +32,9 @@ export class TSVOfferGenerator implements OfferGenerator {
     const description = getRandomItem(this.mockData.descriptions);
     const postDate = new Date(Date.now() - generateRandomValue(FIRST_WEEK_DAY, LAST_WEEK_DAY) * MS_IN_DAY).toISOString();
     const city = getRandomItem(Cities);
-    const previewImage = toAbsoluteAssetUrl(this.publicUrl, getRandomItem(this.mockData.previewImages));
+    const previewImage = getAbsoluteAssetUrl(this.publicUrl, getRandomItem(this.mockData.previewImages));
     const images = getRandomItems(this.mockData.images, IMAGES_COUNT)
-      .map((image) => toAbsoluteAssetUrl(this.publicUrl, image))
+      .map((image) => getAbsoluteAssetUrl(this.publicUrl, image))
       .join(';');
     const isPremium = getRandomItem([true, false]);
     const isFavorite = getRandomItem([true, false]);
@@ -45,9 +45,9 @@ export class TSVOfferGenerator implements OfferGenerator {
     const price = generateRandomValue(MIN_PRICE, MAX_PRICE);
     const goods = getRandomItems(Goods).join(';');
     const { name, email, avatarPath } = getRandomItem(this.mockData.users);
-    const absoluteAvatarPath = toAbsoluteAssetUrl(this.publicUrl, avatarPath);
+    const absoluteAvatarPath = getAbsoluteAssetUrl(this.publicUrl, avatarPath);
     const userType = getRandomItem(UserTypes);
-    const { latitude, longitude } = CityLocations[city];
+    const { latitude, longitude } = cityLocations[city];
 
     return [
       title, description, postDate, city, previewImage, images, isPremium, isFavorite, rating,

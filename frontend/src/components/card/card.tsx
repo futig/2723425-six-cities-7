@@ -2,7 +2,14 @@ import { memo } from 'react';
 import { Link } from 'react-router-dom';
 
 import type { OfferPreview } from '../../types/types';
-import { AppRoute } from '../../const';
+import {
+  AppRoute,
+  CARD_IMAGE_HEIGHT,
+  CARD_IMAGE_MINI_HEIGHT,
+  CARD_IMAGE_MINI_WIDTH,
+  CARD_IMAGE_WIDTH,
+  MIN_OFFER_RATING,
+} from '../../const';
 import { capitalize, getAssetUrl, getStarsWidth } from '../../utils';
 import Bookmark from '../bookmark/bookmark';
 
@@ -47,8 +54,8 @@ const Card = ({
           <img
             className="place-card__image"
             src={getAssetUrl(previewImage)}
-            width={isMini ? 150 : 260}
-            height={isMini ? 110 : 200}
+            width={isMini ? CARD_IMAGE_MINI_WIDTH : CARD_IMAGE_WIDTH}
+            height={isMini ? CARD_IMAGE_MINI_HEIGHT : CARD_IMAGE_HEIGHT}
             alt={title}
           />
         </Link>
@@ -61,7 +68,7 @@ const Card = ({
           </div>
           <Bookmark id={id} isActive={isFavorite} />
         </div>
-        {rating > 0 ? (
+        {rating > MIN_OFFER_RATING ? (
           <div className="place-card__rating rating">
             <div className="place-card__stars rating__stars">
               <span

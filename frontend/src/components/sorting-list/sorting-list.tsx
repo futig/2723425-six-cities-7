@@ -17,7 +17,7 @@ const SortingList = ({
   const [isOpened, setIsOpened] = useState<boolean>(false);
 
   const handleToggleButtonClick = () => {
-    setIsOpened((prevIsOpened) => !prevIsOpened);
+    setIsOpened((previousIsOpened) => !previousIsOpened);
   };
 
   const handleSortItemClick = (name: SortName) => {

@@ -1,20 +1,20 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
 
-import { AppRoute } from '../../const';
+import { AppRoute, HEADER_AVATAR_SIZE, HEADER_LOGO_HEIGHT, HEADER_LOGO_WIDTH } from '../../const';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { getFavoriteOffers } from '../../store/site-data/selectors';
 import { getIsAuthorized, getUser } from '../../store/user-process/selectors';
 import { logoutUser } from '../../store/action';
 import { getAssetUrl } from '../../utils';
 
-const pagesWithoutNavigation = [AppRoute.Login, AppRoute.Register];
+const PAGES_WITHOUT_NAVIGATION = [AppRoute.Login, AppRoute.Register];
 
 const getPageClassName = (pathname: string, isFavoritesEmpty: boolean): string => {
   if (pathname === AppRoute.Root) {
     return 'page--gray page--main';
   }
 
-  if (pagesWithoutNavigation.includes(pathname as AppRoute)) {
+  if (PAGES_WITHOUT_NAVIGATION.includes(pathname as AppRoute)) {
     return 'page--gray page--login';
   }
 
@@ -51,8 +51,8 @@ const Header = () => {
                   className="header__logo"
                   src="img/logo.svg"
                   alt="6 cities logo"
-                  width="81"
-                  height="41"
+                  width={HEADER_LOGO_WIDTH}
+                  height={HEADER_LOGO_HEIGHT}
                 />
               </Link>
             </div>
@@ -76,8 +76,8 @@ const Header = () => {
                               className="user__avatar"
                               src={getAssetUrl(user.avatarPath)}
                               alt={user.name}
-                              width={20}
-                              height={20}
+                              width={HEADER_AVATAR_SIZE}
+                              height={HEADER_AVATAR_SIZE}
                             />
                           )}
                         </div>
@@ -88,7 +88,7 @@ const Header = () => {
                       </Link>
                     </li>
                   </>)}
-                {!pagesWithoutNavigation.includes(pathname as AppRoute) && (
+                {!PAGES_WITHOUT_NAVIGATION.includes(pathname as AppRoute) && (
                   <>
                     <li className="header__nav-item">
                       <Link className="header__nav-link" to={isAuthorized ? AppRoute.Root : AppRoute.Login} onClick={handleLogoutClick}>

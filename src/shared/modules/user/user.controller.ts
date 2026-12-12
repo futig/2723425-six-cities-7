@@ -7,6 +7,8 @@ import {
   HttpError,
   HttpMethod,
   PrivateRouteMiddleware,
+  sendCreated,
+  sendOk,
   UploadFileMiddleware,
   ValidateDtoMiddleware,
 } from '../../libs/rest/index.js';
@@ -77,7 +79,7 @@ export class UserController extends BaseController {
     }
 
     const result = await this.userService.create(body, this.config.get('SALT'));
-    this.created(res, fillDTO(UserRdo, result));
+    sendCreated(res, fillDTO(UserRdo, result));
   }
 
   public async uploadAvatar(req: Request, res: Response): Promise<void> {
@@ -91,20 +93,18 @@ export class UserController extends BaseController {
 
     const avatarPath = `${req.protocol}://${req.get('host')}/upload/${req.file.filename}`;
     await this.userService.updateById(req.tokenPayload!.id, { avatarPath });
-    this.created(res, { avatarPath });
+    sendCreated(res, { avatarPath });
   }
 
   public async login({ body }: LoginUserRequest, res: Response): Promise<void> {
     const user = await this.authService.verify(body);
     const token = await this.authService.authenticate(user);
 
-    this.ok(res, { token });
+    sendOk(res, { token });
   }
 
   public async checkAuthenticate({ tokenPayload }: Request, res: Response): Promise<void> {
-    const user = tokenPayload
-      ? await this.userService.findById(tokenPayload.id)
-      : null;
+    const user = await this.userService.findById(tokenPayload!.id);
 
     if (!user) {
       throw new HttpError(
@@ -114,6 +114,6 @@ export class UserController extends BaseController {
       );
     }
 
-    this.ok(res, fillDTO(UserRdo, user));
+    sendOk(res, fillDTO(UserRdo, user));
   }
 }

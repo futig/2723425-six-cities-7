@@ -5,7 +5,13 @@ import { OfferPreview } from '../../types/types';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { postFavorite } from '../../store/action';
 import { getIsAuthorized } from '../../store/user-process/selectors';
-import { AppRoute } from '../../const';
+import {
+  AppRoute,
+  BOOKMARK_ICON_HEIGHT,
+  BOOKMARK_ICON_WIDTH,
+  BOOKMARK_PROPERTY_ICON_HEIGHT,
+  BOOKMARK_PROPERTY_ICON_WIDTH,
+} from '../../const';
 
 type BookmarkProps = {
     id: OfferPreview['id'];
@@ -37,7 +43,11 @@ const Bookmark = ({ id, isActive, place = 'place-card' }: BookmarkProps) => {
       }`}
       type="button"
     >
-      <svg className="place-card__bookmark-icon" width={place === 'property' ? 31 : 18} height={place === 'property' ? 33 : 19}>
+      <svg
+        className="place-card__bookmark-icon"
+        width={place === 'property' ? BOOKMARK_PROPERTY_ICON_WIDTH : BOOKMARK_ICON_WIDTH}
+        height={place === 'property' ? BOOKMARK_PROPERTY_ICON_HEIGHT : BOOKMARK_ICON_HEIGHT}
+      >
         <use xlinkHref="#icon-bookmark"></use>
       </svg>
       <span className="visually-hidden">{(isActive && isAuthorized) ? 'From' : 'To'} bookmarks</span>

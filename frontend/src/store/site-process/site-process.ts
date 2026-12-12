@@ -2,24 +2,24 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 import type { SiteProcess } from '../../types/state';
 import type { CityName, SortName } from '../../types/types';
-import { CITIES, CityLocation, Sorting, StoreSlice } from '../../const';
+import { CITIES, cityLocations, Sorting, StoreSlice } from '../../const';
 
-const initialState: SiteProcess = {
+const INITIAL_STATE: SiteProcess = {
   city: {
     name: CITIES[0],
-    location: CityLocation[CITIES[0]],
+    location: cityLocations[CITIES[0]],
   },
   sorting: Sorting.Popular,
 };
 
 export const siteProcess = createSlice({
   name: StoreSlice.SiteProcess,
-  initialState,
+  initialState: INITIAL_STATE,
   reducers: {
     setCity: (state, action: PayloadAction<CityName>) => {
       state.city = {
         name: action.payload,
-        location: CityLocation[action.payload],
+        location: cityLocations[action.payload],
       };
     },
     setSorting: (state, action: PayloadAction<SortName>) => {

@@ -9,6 +9,12 @@ import { Controller, ExceptionFilter, ParseTokenMiddleware } from '../shared/lib
 import { getMongoURI } from '../shared/helpers/index.js';
 import { Component } from '../shared/types/index.js';
 
+const USERS_PATH = '/users';
+const OFFERS_PATH = '/offers';
+const FAVORITES_PATH = '/favorites';
+const STATIC_PATH = '/static';
+const UPLOAD_PATH = '/upload';
+
 @injectable()
 export class RestApplication {
   private readonly server: Express;
@@ -17,7 +23,7 @@ export class RestApplication {
     @inject(Component.Logger) private readonly logger: Logger,
     @inject(Component.Config) private readonly config: Config<RestSchema>,
     @inject(Component.DatabaseClient) private readonly databaseClient: DatabaseClient,
-    @inject(Component.ExceptionFilter) private readonly appExceptionFilter: ExceptionFilter,
+    @inject(Component.ExceptionFilter) private readonly exceptionFilter: ExceptionFilter,
     @inject(Component.UserController) private readonly userController: Controller,
     @inject(Component.OfferController) private readonly offerController: Controller,
     @inject(Component.FavoriteController) private readonly favoriteController: Controller,
@@ -45,20 +51,20 @@ export class RestApplication {
 
     this.server.use(cors());
     this.server.use(express.json());
-    this.server.use('/static', express.static(this.config.get('STATIC_DIRECTORY_PATH')));
-    this.server.use('/upload', express.static(uploadDirectory));
+    this.server.use(STATIC_PATH, express.static(this.config.get('STATIC_DIRECTORY_PATH')));
+    this.server.use(UPLOAD_PATH, express.static(uploadDirectory));
     this.server.use(parseTokenMiddleware.execute.bind(parseTokenMiddleware));
   }
 
   private initControllers(): void {
-    this.server.use('/users', this.userController.router);
-    this.server.use('/offers', this.offerController.router);
-    this.server.use('/offers', this.commentController.router);
-    this.server.use('/favorites', this.favoriteController.router);
+    this.server.use(USERS_PATH, this.userController.router);
+    this.server.use(OFFERS_PATH, this.offerController.router);
+    this.server.use(OFFERS_PATH, this.commentController.router);
+    this.server.use(FAVORITES_PATH, this.favoriteController.router);
   }
 
   private initExceptionFilters(): void {
-    this.server.use(this.appExceptionFilter.catch.bind(this.appExceptionFilter));
+    this.server.use(this.exceptionFilter.handle.bind(this.exceptionFilter));
   }
 
   private initServer(): Promise<void> {
