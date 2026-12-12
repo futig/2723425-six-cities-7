@@ -21,8 +21,6 @@ tags:
     description: Действия с избранными предложениями
   - name: users
     description: Действия с пользователями
-  - name: images
-    description: Загрузка изображений
 
 paths:
   /offers:
@@ -436,47 +434,6 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
-  /images:
-    post:
-      tags:
-        - images
-      summary: Загрузка изображения
-      description: |-
-        Загружает изображение в формате .jpg или .png и возвращает ссылку на него.
-        Полученные ссылки передаются в поля `previewImage` и `images` при создании
-        или редактировании предложения. Доступно только авторизованным клиентам.
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required:
-                - image
-              properties:
-                image:
-                  type: string
-                  format: binary
-                  description: Файл изображения (.jpg или .png)
-      responses:
-        "201":
-          description: Изображение загружено. Ссылка на изображение
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  url:
-                    type: string
-                    format: uri
-                    example: http://localhost:4000/upload/f3a1c2d4.jpg
-        "400":
-          $ref: "#/components/responses/ValidationError"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-
 components:
   securitySchemes:
     bearerAuth:
@@ -770,11 +727,11 @@ components:
         previewImage:
           type: string
           format: uri
-          description: Ссылка на изображение, полученная через `POST /images`
-          example: http://localhost:4000/upload/f3a1c2d4.jpg
+          description: Ссылка на изображение
+          example: http://localhost:4000/static/apartment-01.jpg
         images:
           type: array
-          description: Ссылки на изображения, полученные через `POST /images`
+          description: Ссылки на изображения
           minItems: 6
           maxItems: 6
           items:

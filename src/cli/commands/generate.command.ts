@@ -25,8 +25,13 @@ export class GenerateCommand implements Command {
     return await response.json() as MockServerData;
   }
 
-  private async write(filepath: string, offerCount: number, mockData: MockServerData): Promise<void> {
-    const tsvOfferGenerator = new TSVOfferGenerator(mockData);
+  private async write(
+    filepath: string,
+    offerCount: number,
+    mockData: MockServerData,
+    publicUrl: string,
+  ): Promise<void> {
+    const tsvOfferGenerator = new TSVOfferGenerator(mockData, publicUrl);
     const tsvFileWriter = new TSVFileWriter(filepath);
 
     for (let i = 0; i < offerCount; i++) {
@@ -45,9 +50,16 @@ export class GenerateCommand implements Command {
       return;
     }
 
+    const publicUrl = process.env.PUBLIC_URL;
+
+    if (!publicUrl) {
+      console.error(chalk.red('PUBLIC_URL is not defined. Add PUBLIC_URL to the .env file.'));
+      return;
+    }
+
     try {
       const mockData = await this.load(url);
-      await this.write(filepath, offerCount, mockData);
+      await this.write(filepath, offerCount, mockData, publicUrl);
       console.info(chalk.green(`File ${filepath} was created!`));
     } catch (error: unknown) {
       console.error(chalk.red('Can\'t generate data'));

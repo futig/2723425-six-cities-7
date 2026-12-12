@@ -5,6 +5,7 @@ convict.addFormats(validator);
 
 export type RestSchema = {
   PORT: number;
+  PUBLIC_URL: string;
   DB_HOST: string;
   DB_PORT: number;
   DB_USER: string;
@@ -21,6 +22,12 @@ export const configRestSchema = convict<RestSchema>({
     doc: 'Port for incoming connections',
     format: 'port',
     env: 'PORT',
+    default: null,
+  },
+  PUBLIC_URL: {
+    doc: 'Public URL of the service used to build absolute asset links',
+    format: String,
+    env: 'PUBLIC_URL',
     default: null,
   },
   DB_HOST: {
@@ -75,6 +82,6 @@ export const configRestSchema = convict<RestSchema>({
     doc: 'Path to directory with static resources',
     format: String,
     env: 'STATIC_DIRECTORY_PATH',
-    default: './markup/img',
+    default: null,
   },
 });

@@ -2,7 +2,7 @@ import chalk from 'chalk';
 import { Command } from './command.interface.js';
 import { DEFAULT_USER_PASSWORD } from './command.constant.js';
 import { TSVFileReader } from '../../shared/libs/file-reader/index.js';
-import { createOffer, getErrorMessage, getMongoURI } from '../../shared/helpers/index.js';
+import { createOffer, getErrorMessage, getMongoURI, toAbsoluteAssetUrl } from '../../shared/helpers/index.js';
 import { ConsoleLogger, Logger } from '../../shared/libs/logger/index.js';
 import { Config, RestConfig, RestSchema } from '../../shared/libs/config/index.js';
 import { DatabaseClient, MongoDatabaseClient } from '../../shared/libs/database-client/index.js';
@@ -17,6 +17,7 @@ export class ImportCommand implements Command {
   private readonly userService: UserService;
   private readonly offerService: OfferService;
   private salt = '';
+  private publicUrl = '';
   private failedRowCount = 0;
 
   constructor() {
@@ -53,10 +54,18 @@ export class ImportCommand implements Command {
   private async saveOffer({ author, isFavorite, rating, ...offerData }: Offer): Promise<void> {
     const user = await this.userService.findOrCreate({
       ...author,
+      avatarPath: author.avatarPath
+        ? toAbsoluteAssetUrl(this.publicUrl, author.avatarPath)
+        : author.avatarPath,
       password: DEFAULT_USER_PASSWORD,
     }, this.salt);
 
-    await this.offerService.create({ ...offerData, authorId: user.id });
+    await this.offerService.create({
+      ...offerData,
+      previewImage: toAbsoluteAssetUrl(this.publicUrl, offerData.previewImage),
+      images: offerData.images.map((image) => toAbsoluteAssetUrl(this.publicUrl, image)),
+      authorId: user.id,
+    });
   }
 
   public async execute(...parameters: string[]): Promise<void> {
@@ -77,6 +86,7 @@ export class ImportCommand implements Command {
     }
 
     this.salt = config.get('SALT');
+    this.publicUrl = config.get('PUBLIC_URL');
     this.failedRowCount = 0;
 
     const mongoUri = getMongoURI(

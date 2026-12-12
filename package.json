@@ -17,7 +17,10 @@
     "compile": "tsc -p tsconfig.json",
     "clean": "rimraf dist",
     "ts": "node --no-warnings=ExperimentalWarning --loader ts-node/esm",
-    "mock:server": "json-server ./mocks/mock-server-data.json --port 3123"
+    "mock:server": "json-server ./mocks/mock-server-data.json --port 3123",
+    "frontend:install": "npm --prefix frontend install",
+    "frontend:start": "npm --prefix frontend run start",
+    "frontend:build": "npm --prefix frontend run build"
   },
   "devDependencies": {
     "@types/convict": "6.1.6",

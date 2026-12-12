@@ -22,7 +22,6 @@ export class RestApplication {
     @inject(Component.OfferController) private readonly offerController: Controller,
     @inject(Component.FavoriteController) private readonly favoriteController: Controller,
     @inject(Component.CommentController) private readonly commentController: Controller,
-    @inject(Component.ImageController) private readonly imageController: Controller,
   ) {
     this.server = express();
   }
@@ -56,7 +55,6 @@ export class RestApplication {
     this.server.use('/offers', this.offerController.router);
     this.server.use('/offers', this.commentController.router);
     this.server.use('/favorites', this.favoriteController.router);
-    this.server.use('/images', this.imageController.router);
   }
 
   private initExceptionFilters(): void {
@@ -92,6 +90,6 @@ export class RestApplication {
 
     this.logger.info('Try to init server…');
     await this.initServer();
-    this.logger.info(`Server started on http://localhost:${this.config.get('PORT')}`);
+    this.logger.info(`Server started on ${this.config.get('PUBLIC_URL')}`);
   }
 }
