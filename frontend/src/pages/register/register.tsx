@@ -6,7 +6,7 @@ import type { CityName, UserRegister } from '../../types/types';
 import { useAppDispatch } from '../../hooks';
 import { registerUser } from '../../store/action';
 import { getRandomElement } from '../../utils';
-import { AppRoute, CITIES } from '../../const';
+import { AppRoute, CITIES, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, USER_NAME_MAX_LENGTH, USER_NAME_MIN_LENGTH, UserType } from '../../const';
 import { setCity } from '../../store/site-process/site-process';
 
 const Register = (): JSX.Element => {
@@ -30,7 +30,7 @@ const Register = (): JSX.Element => {
       name: String(formData.get('name')).trim(),
       email: String(formData.get('email')).trim(),
       password: String(formData.get('password')),
-      type: formData.get('isPro') === null ? 'regular' : 'pro',
+      type: formData.get('isPro') === null ? UserType.Regular : UserType.Pro,
       avatar,
     };
 
@@ -56,8 +56,8 @@ const Register = (): JSX.Element => {
                 name="name"
                 placeholder="Name"
                 required
-                minLength={1}
-                maxLength={15}
+                minLength={USER_NAME_MIN_LENGTH}
+                maxLength={USER_NAME_MAX_LENGTH}
               />
             </div>
             <div className="login__input-wrapper form__input-wrapper">
@@ -78,8 +78,8 @@ const Register = (): JSX.Element => {
                 name="password"
                 placeholder="Password"
                 required
-                minLength={6}
-                maxLength={12}
+                minLength={PASSWORD_MIN_LENGTH}
+                maxLength={PASSWORD_MAX_LENGTH}
               />
             </div>
             <div

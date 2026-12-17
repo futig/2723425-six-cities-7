@@ -3,7 +3,7 @@ import { Location } from './location.type.js';
 export const Cities = ['Paris', 'Cologne', 'Brussels', 'Amsterdam', 'Hamburg', 'Dusseldorf'] as const;
 export type City = typeof Cities[number];
 
-export const CityLocations: Record<City, Location> = {
+export const cityLocations: Record<City, Location> = {
   Paris: { latitude: 48.85661, longitude: 2.351499 },
   Cologne: { latitude: 50.938361, longitude: 6.959974 },
   Brussels: { latitude: 50.846557, longitude: 4.351697 },

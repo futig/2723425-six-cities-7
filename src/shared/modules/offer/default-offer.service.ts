@@ -3,7 +3,7 @@ import { DocumentType, types } from '@typegoose/typegoose';
 import { CreateOfferData, OfferService } from './offer-service.interface.js';
 import { OfferEntity } from './offer.entity.js';
 import { UpdateOfferDto } from './dto/update-offer.dto.js';
-import { DEFAULT_OFFER_COUNT, PREMIUM_OFFER_COUNT } from './offer.constant.js';
+import { DEFAULT_OFFER_COUNT, OFFER_RATING_PRECISION, PREMIUM_OFFER_COUNT } from './offer.constant.js';
 import { Logger } from '../../libs/logger/index.js';
 import { City, Component, SortType } from '../../types/index.js';
 import { UserEntity } from '../user/index.js';
@@ -92,7 +92,7 @@ export class DefaultOfferService implements OfferService {
     return (await this.offerModel.exists({ _id: offerId, authorId: userId })) !== null;
   }
 
-  public async incCommentCount(offerId: string, commentRating: number): Promise<DocumentType<OfferEntity> | null> {
+  public async incrementCommentCount(offerId: string, commentRating: number): Promise<DocumentType<OfferEntity> | null> {
     return this.offerModel
       .findByIdAndUpdate(offerId, [
         {
@@ -105,7 +105,7 @@ export class DefaultOfferService implements OfferService {
                     { $add: ['$commentCount', 1] },
                   ],
                 },
-                1,
+                OFFER_RATING_PRECISION,
               ],
             },
             commentCount: { $add: ['$commentCount', 1] },

@@ -1,7 +1,7 @@
 import { config } from 'dotenv';
 import { inject, injectable } from 'inversify';
 import { Config } from './config.interface.js';
-import { configRestSchema, RestSchema } from './rest-schema.js';
+import { createConfigRestSchema, RestSchema } from './rest-schema.js';
 import { Logger } from '../logger/index.js';
 import { Component } from '../../types/index.js';
 
@@ -20,6 +20,7 @@ export class RestConfig implements Config<RestSchema> {
       this.logger.info('.env file found and successfully parsed!');
     }
 
+    const configRestSchema = createConfigRestSchema();
     configRestSchema.load({});
     configRestSchema.validate({ allowed: 'strict' });
 

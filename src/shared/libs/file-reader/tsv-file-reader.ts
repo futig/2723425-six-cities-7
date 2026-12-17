@@ -39,10 +39,12 @@ export class TSVFileReader extends EventEmitter<TSVFileReaderEvents> implements 
     for await (const chunk of readStream) {
       remainingData += chunk;
 
-      let nextLinePosition: number;
-      while ((nextLinePosition = remainingData.indexOf('\n')) >= 0) {
+      let nextLinePosition = remainingData.indexOf('\n');
+
+      while (nextLinePosition >= 0) {
         await handleLine(remainingData.slice(0, nextLinePosition));
         remainingData = remainingData.slice(nextLinePosition + 1);
+        nextLinePosition = remainingData.indexOf('\n');
       }
     }
 

@@ -7,6 +7,7 @@ import {
   DocumentExistsMiddleware,
   HttpMethod,
   PrivateRouteMiddleware,
+  sendOk,
   ValidateObjectIdMiddleware,
 } from '../../libs/rest/index.js';
 import { Component } from '../../types/index.js';
@@ -52,6 +53,24 @@ export class FavoriteController extends BaseController {
     });
   }
 
+  private async updateStatus(
+    res: Response,
+    offerId: string,
+    userId: string,
+    isFavorite: boolean,
+  ): Promise<void> {
+    const offer = (await this.offerService.findById(offerId))!;
+
+    await (isFavorite
+      ? this.userService.addToFavorites(userId, offerId)
+      : this.userService.removeFromFavorites(userId, offerId));
+
+    sendOk(res, fillDTO(OfferRdo, {
+      ...offer.toObject({ virtuals: true }),
+      isFavorite,
+    }));
+  }
+
   public async index({ tokenPayload }: FavoriteIndexRequest, res: Response): Promise<void> {
     const offers = await this.offerService.findFavorites(tokenPayload!.id);
     const favorites = offers.map((offer) => ({
@@ -59,26 +78,14 @@ export class FavoriteController extends BaseController {
       isFavorite: true,
     }));
 
-    this.ok(res, fillDTO(OfferPreviewRdo, favorites));
+    sendOk(res, fillDTO(OfferPreviewRdo, favorites));
   }
 
   public async add({ params, tokenPayload }: FavoriteOfferRequest, res: Response): Promise<void> {
-    const offer = (await this.offerService.findById(params.offerId))!;
-    await this.userService.addToFavorites(tokenPayload!.id, params.offerId);
-
-    this.ok(res, fillDTO(OfferRdo, {
-      ...offer.toObject({ virtuals: true }),
-      isFavorite: true,
-    }));
+    await this.updateStatus(res, params.offerId, tokenPayload!.id, true);
   }
 
   public async remove({ params, tokenPayload }: FavoriteOfferRequest, res: Response): Promise<void> {
-    const offer = (await this.offerService.findById(params.offerId))!;
-    await this.userService.removeFromFavorites(tokenPayload!.id, params.offerId);
-
-    this.ok(res, fillDTO(OfferRdo, {
-      ...offer.toObject({ virtuals: true }),
-      isFavorite: false,
-    }));
+    await this.updateStatus(res, params.offerId, tokenPayload!.id, false);
   }
 }

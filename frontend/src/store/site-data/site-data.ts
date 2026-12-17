@@ -1,7 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 import type { SiteData } from '../../types/state';
-import { StoreSlice, SubmitStatus } from '../../const';
+import { OFFER_RATING_PRECISION_FACTOR, StoreSlice, SubmitStatus } from '../../const';
 import {
   deleteOffer,
   fetchOffers,
@@ -14,7 +14,7 @@ import {
   logoutUser,
 } from '../action';
 
-const initialState: SiteData = {
+const INITIAL_STATE: SiteData = {
   offers: [],
   isOffersLoading: false,
   offer: null,
@@ -28,7 +28,7 @@ const initialState: SiteData = {
 
 export const siteData = createSlice({
   name: StoreSlice.SiteData,
-  initialState,
+  initialState: INITIAL_STATE,
   reducers: {},
   extraReducers(builder) {
     builder
@@ -74,12 +74,12 @@ export const siteData = createSlice({
       })
       .addCase(postComment.fulfilled, (state, action) => {
         state.comments = [action.payload, ...state.comments];
-        state.commentStatus = SubmitStatus.Fullfilled;
+        state.commentStatus = SubmitStatus.Fulfilled;
 
         if (state.offer && state.offer.id === action.meta.arg.id) {
           const commentCount = state.offer.commentCount + 1;
           const rating = (state.offer.rating * state.offer.commentCount + action.payload.rating) / commentCount;
-          const roundedRating = Math.round(rating * 10) / 10;
+          const roundedRating = Math.round(rating * OFFER_RATING_PRECISION_FACTOR) / OFFER_RATING_PRECISION_FACTOR;
 
           state.offer.rating = roundedRating;
           state.offer.commentCount = commentCount;

@@ -7,6 +7,8 @@ import {
   DocumentExistsMiddleware,
   HttpMethod,
   PrivateRouteMiddleware,
+  sendCreated,
+  sendOk,
   ValidateDtoMiddleware,
   ValidateObjectIdMiddleware,
 } from '../../libs/rest/index.js';
@@ -51,7 +53,7 @@ export class CommentController extends BaseController {
 
   public async index({ params }: CommentListRequest, res: Response): Promise<void> {
     const comments = await this.commentService.findByOfferId(params.offerId);
-    this.ok(res, fillDTO(CommentRdo, comments));
+    sendOk(res, fillDTO(CommentRdo, comments));
   }
 
   public async create({ params, body, tokenPayload }: CreateCommentRequest, res: Response): Promise<void> {
@@ -60,6 +62,6 @@ export class CommentController extends BaseController {
       authorId: tokenPayload!.id,
     });
 
-    this.created(res, fillDTO(CommentRdo, comment));
+    sendCreated(res, fillDTO(CommentRdo, comment));
   }
 }

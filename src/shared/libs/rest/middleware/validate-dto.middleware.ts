@@ -4,7 +4,7 @@ import { validate, ValidationError } from 'class-validator';
 import { StatusCodes } from 'http-status-codes';
 import { Middleware } from './middleware.interface.js';
 
-type ValidationSource = 'body' | 'query';
+type ValidationSource = 'body' | 'query' | 'params';
 
 type ValidationErrorDetail = {
   property: string;
@@ -29,7 +29,7 @@ export class ValidateDtoMiddleware implements Middleware {
   ) {}
 
   public async execute(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const sourceData = req[this.source];
+    const sourceData: unknown = req[this.source];
 
     if (this.source === 'body' && (
       typeof sourceData !== 'object' ||

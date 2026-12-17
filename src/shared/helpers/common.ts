@@ -1,7 +1,7 @@
 import { ClassConstructor, plainToInstance } from 'class-transformer';
 
-export function generateRandomValue(min: number, max: number, numAfterDigit = 0): number {
-  return Number(((Math.random() * (max - min)) + min).toFixed(numAfterDigit));
+export function generateRandomValue(min: number, max: number, precision = 0): number {
+  return Number(((Math.random() * (max - min)) + min).toFixed(precision));
 }
 
 export function getRandomItem<T>(items: readonly T[]): T {

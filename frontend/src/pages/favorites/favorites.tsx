@@ -5,7 +5,7 @@ import FavoritesEmpty from '../../components/favorites-empty/favorites-empty';
 import Spinner from '../../components/spinner/spinner';
 import { useAppSelector } from '../../hooks';
 import { getFavoriteOffers, getIsFavoriteOffersLoading } from '../../store/site-data/selectors';
-import { AppRoute } from '../../const';
+import { AppRoute, FOOTER_LOGO_HEIGHT, FOOTER_LOGO_WIDTH } from '../../const';
 import type { OfferPreview } from '../../types/types';
 
 const Favorites = (): JSX.Element => {
@@ -58,7 +58,7 @@ const Favorites = (): JSX.Element => {
       </main>
       <footer className="footer container">
         <Link className="footer__logo-link" to={AppRoute.Root}>
-          <img className="footer__logo" src="img/logo.svg" alt="6 cities logo" width={64} height={33} />
+          <img className="footer__logo" src="img/logo.svg" alt="6 cities logo" width={FOOTER_LOGO_WIDTH} height={FOOTER_LOGO_HEIGHT} />
         </Link>
       </footer>
     </>

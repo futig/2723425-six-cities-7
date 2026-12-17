@@ -19,5 +19,5 @@ export interface OfferService extends DocumentExists {
   deleteById(offerId: string): Promise<DocumentType<OfferEntity> | null>;
   exists(offerId: string): Promise<boolean>;
   isAuthor(offerId: string, userId: string): Promise<boolean>;
-  incCommentCount(offerId: string, commentRating: number): Promise<DocumentType<OfferEntity> | null>;
+  incrementCommentCount(offerId: string, commentRating: number): Promise<DocumentType<OfferEntity> | null>;
 }

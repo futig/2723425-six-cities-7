@@ -44,7 +44,7 @@ export class AppExceptionFilter implements ExceptionFilter {
       .json(createErrorObject(getReasonPhrase(StatusCodes.INTERNAL_SERVER_ERROR)));
   }
 
-  public catch(error: Error, _req: Request, res: Response, _next: NextFunction): void {
+  public handle(error: Error, _req: Request, res: Response, _next: NextFunction): void {
     if (error instanceof HttpError) {
       return this.handleHttpError(error, res);
     }

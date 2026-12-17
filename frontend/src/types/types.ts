@@ -1,4 +1,4 @@
-import { CITIES, Sorting, TYPES } from '../const';
+import { CITIES, Sorting, TYPES, UserType as UserTypeEnum } from '../const';
 
 export type CityName = typeof CITIES[number];
 export type Type = typeof TYPES[number];
@@ -14,7 +14,7 @@ export type City = {
   location: Location;
 };
 
-export type UserType = 'regular' | 'pro';
+export type UserType = typeof UserTypeEnum[keyof typeof UserTypeEnum];
 
 export type User = {
   id: string;

@@ -3,9 +3,11 @@ import { Icon, Marker } from 'leaflet';
 
 import type { City, Location } from '../../types/types';
 
-import useMap from '../../hooks/useMap';
+import useMap from '../../hooks/use-map';
 import {
-  CityLocation,
+  cityLocations,
+  MAP_ICON_ANCHOR,
+  MAP_ICON_SIZE,
   URL_MARKER_CURRENT,
   URL_MARKER_DEFAULT,
   ZOOM
@@ -20,16 +22,16 @@ type MapProps = {
   place?: 'cities' | 'property' | 'form';
 };
 
-const defaultCustomIcon = new Icon({
+const DEFAULT_CUSTOM_ICON = new Icon({
   iconUrl: URL_MARKER_DEFAULT,
-  iconSize: [40, 40],
-  iconAnchor: [20, 40],
+  iconSize: MAP_ICON_SIZE,
+  iconAnchor: MAP_ICON_ANCHOR,
 });
 
-const currentCustomIcon = new Icon({
+const CURRENT_CUSTOM_ICON = new Icon({
   iconUrl: URL_MARKER_CURRENT,
-  iconSize: [40, 40],
-  iconAnchor: [20, 40],
+  iconSize: MAP_ICON_SIZE,
+  iconAnchor: MAP_ICON_ANCHOR,
 });
 
 const Map = ({
@@ -52,13 +54,13 @@ const Map = ({
         });
 
         marker
-          .setIcon(activeOffer === id ? currentCustomIcon : defaultCustomIcon)
+          .setIcon(activeOffer === id ? CURRENT_CUSTOM_ICON : DEFAULT_CUSTOM_ICON)
           .addTo(map);
 
         markers.push(marker);
       });
 
-      const { latitude: lat, longitude: lng } = CityLocation[city.name];
+      const { latitude: lat, longitude: lng } = cityLocations[city.name];
       map.setView({ lat, lng }, ZOOM);
     }
 
