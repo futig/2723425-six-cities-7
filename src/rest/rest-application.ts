@@ -5,7 +5,7 @@ import { mkdirSync } from 'node:fs';
 import { Logger } from '../shared/libs/logger/index.js';
 import { Config, RestSchema } from '../shared/libs/config/index.js';
 import { DatabaseClient } from '../shared/libs/database-client/index.js';
-import { Controller, ExceptionFilter, ParseTokenMiddleware } from '../shared/libs/rest/index.js';
+import { Controller, ExceptionFilter, NotFoundMiddleware, ParseTokenMiddleware } from '../shared/libs/rest/index.js';
 import { getMongoURI } from '../shared/helpers/index.js';
 import { Component } from '../shared/types/index.js';
 
@@ -63,6 +63,11 @@ export class RestApplication {
     this.server.use(FAVORITES_PATH, this.favoriteController.router);
   }
 
+  private initNotFoundHandler(): void {
+    const notFoundMiddleware = new NotFoundMiddleware();
+    this.server.use(notFoundMiddleware.execute.bind(notFoundMiddleware));
+  }
+
   private initExceptionFilters(): void {
     this.server.use(this.exceptionFilter.handle.bind(this.exceptionFilter));
   }
@@ -76,26 +81,41 @@ export class RestApplication {
   }
 
   public async init(): Promise<void> {
-    this.logger.info('Application initialization');
+    let isDatabaseConnected = false;
 
-    this.logger.info('Init database…');
-    await this.initDb();
-    this.logger.info('Init database completed');
+    try {
+      this.logger.info('Application initialization');
 
-    this.logger.info('Init app-level middleware…');
-    this.initMiddleware();
-    this.logger.info('App-level middleware initialization completed');
+      this.logger.info('Init database…');
+      await this.initDb();
+      isDatabaseConnected = true;
+      this.logger.info('Init database completed');
 
-    this.logger.info('Init controllers…');
-    this.initControllers();
-    this.logger.info('Controllers initialization completed');
+      this.logger.info('Init app-level middleware…');
+      this.initMiddleware();
+      this.logger.info('App-level middleware initialization completed');
 
-    this.logger.info('Init exception filters…');
-    this.initExceptionFilters();
-    this.logger.info('Exception filters initialization completed');
+      this.logger.info('Init controllers…');
+      this.initControllers();
+      this.logger.info('Controllers initialization completed');
 
-    this.logger.info('Try to init server…');
-    await this.initServer();
-    this.logger.info(`Server started on ${this.config.get('PUBLIC_URL')}`);
+      this.logger.info('Init not found handler…');
+      this.initNotFoundHandler();
+      this.logger.info('Not found handler initialization completed');
+
+      this.logger.info('Init exception filters…');
+      this.initExceptionFilters();
+      this.logger.info('Exception filters initialization completed');
+
+      this.logger.info('Try to init server…');
+      await this.initServer();
+      this.logger.info(`Server started on ${this.config.get('PUBLIC_URL')}`);
+    } catch (error: unknown) {
+      if (isDatabaseConnected) {
+        await this.databaseClient.disconnect();
+      }
+
+      throw error;
+    }
   }
 }

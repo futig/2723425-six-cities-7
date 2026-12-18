@@ -54,7 +54,7 @@ export class UpdateOfferDto {
 
   @ValidateIf((_, value) => value !== undefined)
   // eslint-disable-next-line camelcase
-  @IsUrl({ require_tld: false })
+  @IsUrl({ require_tld: false, require_protocol: true })
   public previewImage?: string;
 
   @ValidateIf((_, value) => value !== undefined)
@@ -62,7 +62,7 @@ export class UpdateOfferDto {
   @ArrayMinSize(OFFER_IMAGES_COUNT)
   @ArrayMaxSize(OFFER_IMAGES_COUNT)
   // eslint-disable-next-line camelcase
-  @IsUrl({ require_tld: false }, { each: true })
+  @IsUrl({ require_tld: false, require_protocol: true }, { each: true })
   public images?: string[];
 
   @ValidateIf((_, value) => value !== undefined)

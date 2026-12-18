@@ -49,6 +49,22 @@ export class UploadFileMiddleware implements Middleware {
   }
 
   public execute(req: Request, res: Response, next: NextFunction): void {
-    this.uploadSingleFile(req, res, next);
+    this.uploadSingleFile(req, res, (error?: unknown) => {
+      if (!error) {
+        next();
+        return;
+      }
+
+      if (error instanceof multer.MulterError) {
+        next(new HttpError(
+          StatusCodes.BAD_REQUEST,
+          error.message,
+          'UploadFileMiddleware',
+        ));
+        return;
+      }
+
+      next(error);
+    });
   }
 }

@@ -50,14 +50,14 @@ export class CreateOfferDto {
   public city!: City;
 
   // eslint-disable-next-line camelcase
-  @IsUrl({ require_tld: false })
+  @IsUrl({ require_tld: false, require_protocol: true })
   public previewImage!: string;
 
   @IsArray()
   @ArrayMinSize(OFFER_IMAGES_COUNT)
   @ArrayMaxSize(OFFER_IMAGES_COUNT)
   // eslint-disable-next-line camelcase
-  @IsUrl({ require_tld: false }, { each: true })
+  @IsUrl({ require_tld: false, require_protocol: true }, { each: true })
   public images!: string[];
 
   @IsBoolean()
